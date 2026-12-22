@@ -53,7 +53,8 @@ jobs:
       - name: Android SDK セットアップ
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37"
+          # API 37からはマイナーバージョン付き（android-37.0）。android-37 は存在しない
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
 
       # gradle-wrapper.jar はリポジトリに置かない（テキストのみ管理）ため、
       # gradle-wrapper.properties に書かれたバージョンのGradleを直接入れる
