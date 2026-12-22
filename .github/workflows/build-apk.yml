@@ -1,0 +1,111 @@
+name: APKを作る
+
+# 手動実行のみ（無料枠を勝手に使わない）
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ソースを取得
+        uses: actions/checkout@v4
+
+      - name: Node.js セットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: 依存関係をインストール
+        run: npm ci
+
+      # ルートの index.html が単一ソース（Pages Web版と同一）。www は生成物
+      - name: www を組み立てる
+        run: |
+          mkdir -p www
+          cp index.html native-shim.js manifest.json kotoba_icon-192.png kotoba_icon-512.png www/
+
+      - name: Capacitor 同期（www → android）
+        run: npx cap sync android
+
+      # リポジトリはテキストのみ。アイコン/スプラッシュPNGはCIで生成する
+      - name: Python セットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Androidアイコンとスプラッシュを生成
+        run: |
+          pip install pillow
+          python3 scripts/generate-android-icons.py
+
+      # Capacitor 9 / AGP 9 系は JDK 17 では動かないため JDK 21 を使う
+      - name: JDK セットアップ
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android SDK セットアップ
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37"
+
+      # gradle-wrapper.jar はリポジトリに置かない（テキストのみ管理）ため、
+      # gradle-wrapper.properties に書かれたバージョンのGradleを直接入れる
+      - name: Gradleバージョンを読み取る
+        id: gradle-version
+        run: |
+          VERSION=$(sed -n 's/.*gradle-\([0-9][0-9.]*\)-[a-z]*\.zip.*/\1/p' android/gradle/wrapper/gradle-wrapper.properties)
+          if [ -z "$VERSION" ]; then
+            echo "::error::gradle-wrapper.properties からバージョンを読み取れませんでした"
+            exit 1
+          fi
+          echo "Gradle $VERSION を使います"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Gradle セットアップ
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ steps.gradle-version.outputs.version }}
+          # 検証対象の gradle-wrapper.jar 自体がリポジトリに無い
+          validate-wrappers: false
+
+      - name: 署名鍵を Secrets から復元
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 が登録されていません。READMEの手順で登録してください。"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/lucia.p12"
+          chmod 600 "$RUNNER_TEMP/lucia.p12"
+
+      - name: 署名済みAPKをビルド
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/lucia.p12
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: lucia
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: gradle assembleRelease --stacktrace
+
+      - name: 署名を検証して名前を付ける
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          cp "$APK" kotoba-issen.apk
+          ls -lh kotoba-issen.apk
+
+      - name: APKをArtifactにアップロード（7日間保持）
+        uses: actions/upload-artifact@v4
+        with:
+          name: KotobaIssen-APK
+          path: kotoba-issen.apk
+          retention-days: 7
