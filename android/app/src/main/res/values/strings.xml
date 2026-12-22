@@ -3,5 +3,5 @@
     <string name="app_name">ことば一撰</string>
     <string name="title_activity_main">ことば一撰</string>
     <string name="package_name">jp.lucia.kotoba</string>
-    <string name="custom_url_scheme">jp.lucia.kotoba</string>
+    <string name="custom_url_scheme">lucia-kotoba</string>
 </resources>

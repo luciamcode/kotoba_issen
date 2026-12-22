@@ -22,6 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- 他アプリから lucia-kotoba://?text=... で文章を受け取る -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lucia-kotoba" />
+            </intent-filter>
+
             <!-- .txt / .md などのテキストファイルを「このアプリで開く」対象にする -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

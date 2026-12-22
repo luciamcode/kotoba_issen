@@ -10,9 +10,14 @@
  *     Filesystemプラグインでドキュメントフォルダへ書き込む。
  *     Android WebViewでは通常のダウンロードが保存されないため。
  *  2. 外部URLへの window.open を Browserプラグインで開く。
+ *     ただし連携先アプリ（PSA／うつりに／エディタ）のGitHub Pages URLは、
+ *     対応するカスタムスキームへ書き換えて相手アプリを直接開く。
+ *     相手が未インストールならWeb版へ戻す。
  *  3. navigator.share / navigator.clipboard をプラグインへ寄せる。
  *  4. 「このアプリで開く」で渡されたファイル（appUrlOpen / getLaunchUrl）を
  *     読み込み、.novel は変換エリア、AI会話ログは抽出エリアへ流し込む。
+ *     カスタムスキーム（lucia-kotoba://?text=...）で送られた文章は
+ *     分割・選り抜きの入力欄へ入れる。
  */
 (function () {
   'use strict';
@@ -27,6 +32,24 @@
   var Browser = Plugins.Browser;
   var Clipboard = Plugins.Clipboard;
   var App = Plugins.App;
+
+  /* 連携先リポジトリ名 → カスタムスキーム */
+  var SCHEME_MAP = {
+    kotoba_issen: 'lucia-kotoba',
+    PSA_kotonoha: 'lucia-psa',
+    hana_utsurini: 'lucia-utsurini',
+    kotonoha_editor: 'lucia-editor'
+  };
+
+  /* https://luciamcode.github.io/<repo>/?text=... を <scheme>://?text=... へ。
+     連携先でなければ null を返す（従来通りブラウザで開く。執筆ノ間もこちら）。 */
+  function rewriteToScheme(url) {
+    var m = /^https:\/\/luciamcode\.github\.io\/([A-Za-z0-9_-]+)\/?(\?.*)?$/.exec(String(url));
+    if (!m) return null;
+    var scheme = SCHEME_MAP[m[1]];
+    if (!scheme) return null;
+    return scheme + '://' + (m[2] || '');
+  }
 
   /* ---------- 画面内トースト ---------- */
   var toastEl = null;
@@ -134,19 +157,52 @@
     }, true); // capture: 既存ハンドラより先に受ける
   }
 
-  /* ---------- 2. 外部URLはシステムブラウザへ ---------- */
-  if (Browser && typeof Browser.open === 'function') {
-    var originalOpen = window.open;
-    window.open = function (url) {
-      if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+  /* ---------- 2. 外部URLはシステムブラウザへ（連携先は相手アプリへ） ---------- */
+  var originalOpen = window.open;
+  window.open = function (url) {
+    if (typeof url === 'string') {
+      var schemeUrl = rewriteToScheme(url);
+      if (schemeUrl) {
+        if (schemeUrl.indexOf('lucia-kotoba://') === 0) {
+          // 自分宛てなら画面遷移せず、その場で受け取る
+          handleIncomingUrl(schemeUrl);
+          return null;
+        }
+        // カスタムスキームへの遷移はCapacitorがIntentとして相手アプリを開く。
+        // 相手が未インストールだと何も起きないため、画面が切り替わらなければ
+        // Web版をシステムブラウザで開いてフォールバックする。
+        var fallbackTimer = setTimeout(function () {
+          document.removeEventListener('visibilitychange', cancelFallback);
+          if (!document.hidden) {
+            showToast('連携先アプリを開けなかったため、Web版を開きます。');
+            if (Browser && typeof Browser.open === 'function') {
+              Browser.open({ url: url }).catch(function () {
+                if (originalOpen) originalOpen.call(window, url, '_blank');
+              });
+            } else if (originalOpen) {
+              originalOpen.call(window, url, '_blank');
+            }
+          }
+        }, 2500);
+        function cancelFallback() {
+          if (document.hidden) {
+            clearTimeout(fallbackTimer);
+            document.removeEventListener('visibilitychange', cancelFallback);
+          }
+        }
+        document.addEventListener('visibilitychange', cancelFallback);
+        window.location.href = schemeUrl;
+        return null;
+      }
+      if (/^https?:\/\//i.test(url) && Browser && typeof Browser.open === 'function') {
         Browser.open({ url: url }).catch(function () {
           if (originalOpen) originalOpen.call(window, url, '_blank');
         });
         return null;
       }
-      return originalOpen ? originalOpen.apply(window, arguments) : null;
-    };
-  }
+    }
+    return originalOpen ? originalOpen.apply(window, arguments) : null;
+  };
 
   /* ---------- 3. share / clipboard をプラグインへ ---------- */
   if (Share && typeof Share.share === 'function') {
@@ -225,6 +281,26 @@
     })();
   }
 
+  /* カスタムスキームで送られた文章を分割・選り抜きの入力欄へ */
+  function applyReceivedText(text) {
+    var attempts = 0;
+    (function tryApply() {
+      attempts++;
+      var el = document.getElementById('splitInput');
+      // 起動直後は入力欄や既存スクリプトの準備が済んでいないことがある
+      if ((!el || document.readyState === 'loading') && attempts < 50) {
+        setTimeout(tryApply, 100);
+        return;
+      }
+      if (!el) return;
+      el.value = text;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      var section = document.getElementById('splitSection');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('文章を受け取り、分割・選り抜きの入力欄に入れました。');
+    })();
+  }
+
   function handleIncomingUrl(url) {
     if (!url) return;
     var now = Date.now();
@@ -232,6 +308,16 @@
     if (url === lastIncomingUrl && now - lastIncomingAt < 3000) return;
     lastIncomingUrl = url;
     lastIncomingAt = now;
+
+    // 他アプリから lucia-kotoba://?text=... で送られた文章
+    if (String(url).indexOf('lucia-kotoba://') === 0) {
+      var text = null;
+      try {
+        text = new URL(url).searchParams.get('text');
+      } catch (e) { /* 読めないURLは無視 */ }
+      if (text) applyReceivedText(text);
+      return;
+    }
 
     var fileName = fileNameFromUrl(url);
     var readViaFilesystem = (Filesystem && typeof Filesystem.readFile === 'function')
