@@ -1,0 +1,44 @@
+# Node / Capacitor
+node_modules/
+.npm/
+
+# www はルートの index.html 等から組み立てる生成物（単一ソース化）
+www/
+
+# 署名鍵・秘密情報（絶対にコミットしない）
+*.p12
+*.jks
+*.keystore
+keystore.properties
+*.base64.txt
+*KEYSTORE*
+.env
+.env.*
+
+# Android / Gradle 生成物
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+*.apk
+*.aab
+
+# CIで生成するバイナリ（リポジトリはテキストのみで管理する）
+# アイコン/スプラッシュは scripts/generate-android-icons.py が
+# ルートの kotoba_icon-512.png から生成する
+android/app/src/main/res/mipmap-*/ic_launcher*.png
+android/app/src/main/res/drawable*/splash.png
+# GradleはCIで gradle/actions/setup-gradle が取得する
+android/gradle/wrapper/gradle-wrapper.jar
+
+# cap sync が www から android へ複製する生成物
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

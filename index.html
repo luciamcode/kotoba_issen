@@ -1,236 +1,2257 @@
-<!DOCTYPE html><html lang="ja">
+<!doctype html>
+<html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ことば一撰〜言の葉を選る庵（極・双方向連携版）</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="kotoba_icon-192.png" />
-  <meta name="theme-color" content="#fafafa" />
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn(err));
-      });
-    }
-  </script>
-  <style>
-    :root {
-      --primary: #212121; --primary-dark: #424242; --bg: #fafafa; --text: #212121;
-      --border: #dcd3b2; --accent: #165e83; --selected: #e3eff7; --danger: #b7282e;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; padding: 1em; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; background: var(--bg); color: var(--text); }
-    header { background: var(--primary); color: var(--bg); padding: .75em 1em; font-size: 1.25em; border-radius: 4px; margin-bottom: 1em; text-align: center; font-weight: bold; letter-spacing: 0.05em; }
-    .controls { margin-bottom: 1em; background: rgba(0,0,0,0.02); padding: 10px; border-radius: 6px; border: 1px solid var(--border); }
-    .controls label, .controls input, .controls button { margin-right: .5em; vertical-align: middle; }
-    .btn-group-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
-    input[type=file], input[type=number] { padding: .4em; font-family: inherit; }
-    textarea { width: 100%; height: 200px; padding: .75em; border: 1px solid var(--border); border-radius: 4px; font-family: monospace; font-size: .95em; background: var(--bg); color: var(--text); resize: vertical; outline: none; }
-    button { padding: .5em 1em; background: var(--primary); border: 1px solid var(--primary-dark); color: var(--bg); border-radius: 4px; cursor: pointer; font-size: .95em; font-family: inherit; }
-    button:hover { background: var(--primary-dark); }
-    .radio-set { display: inline-block; margin-right: 12px; padding: 4px 8px; background: rgba(0,0,0,0.03); border-radius: 4px; }
-    #segments { margin-top: 1em; }
-    .segment { border: 1px solid var(--border); border-radius: 6px; padding: 1em; margin-bottom: 1em; position: relative; background: #fff; }
-    .segment h3 { margin: 0 0 .5em 0; font-size: 1em; color: var(--accent); display: inline-block; }
-    .segment textarea { width: 100%; height: 100px; padding: .5em; margin-bottom: .5em; font-family: monospace; background: var(--bg); color: var(--text); }
-    .segment-top-controls { position: absolute; top: 0.75em; right: 1em; display: flex; align-items: center; gap: 8px; }
-    .move-btn { padding: 2px 8px; font-size: 11px; background: var(--bg); color: var(--text); border: 1px solid var(--border); margin: 0; }
-    .move-btn:hover { background: var(--selected); }
-    .segment input[type=checkbox] { transform: scale(1.2); cursor: pointer; margin: 0; }
-    #combineActions { margin: 1em 0; display: none; background: rgba(22, 94, 131, 0.05); padding: 12px; border-radius: 6px; border: 1px solid var(--border); }
-    #combineResult { white-space: pre-wrap; background: var(--bg); padding: .75em; border: 1px solid var(--border); border-radius: 4px; margin-top: .5em; font-family: monospace; font-size: 0.95em; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="kotoba_icon-192.png" />
+<link rel="apple-touch-icon" href="kotoba_icon-192.png" />
+<meta name="theme-color" content="#212121" />
+<title>ことば一撰〜言の葉を選る庵</title>
+<style>
+:root{
+--bg:#e9edf3; --surface:#ffffff; --surface2:#f3f5f9; --ink:#1c2434; --muted:#5b6577;
+--line:#d5dbe6; --navy:#22304f; --accent:#b03a2e; --accent-ink:#ffffff;
+--ok:#1e7a4c; --ok-bg:#e3f2e9; --warn-bg:#fdf3e0; --warn-ink:#7a5410;
+--drop-bg:#f7f9fc; --shadow:0 1px 3px rgba(28,36,52,.08),0 8px 24px rgba(28,36,52,.06);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#12161f; --surface:#1b212e; --surface2:#232b3a; --ink:#e8ecf3; --muted:#9aa5b8;
+--line:#333d50; --navy:#aebfe0; --accent:#d95f4e; --accent-ink:#ffffff;
+--ok:#5fc98d; --ok-bg:#173325; --warn-bg:#3a2f14; --warn-ink:#e8c87a;
+--drop-bg:#1e2635; --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+line-height:1.65;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 56px}
+
+header.intro{padding:10px 2px 18px}
+header.intro h1{font-size:clamp(24px,5.4vw,34px);line-height:1.35;margin:0 0 8px;color:var(--navy);letter-spacing:.01em}
+header.intro p{margin:0;color:var(--muted);max-width:42em}
+.privacy{
+display:flex;gap:10px;align-items:flex-start;margin-top:16px;
+background:var(--ok-bg);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;
+font-size:14.5px;
+}
+.privacy svg{flex:none;margin-top:2px;color:var(--ok)}
+.privacy strong{color:var(--ok)}
+
+.dropzone{
+margin-top:18px;background:var(--drop-bg);border:2px dashed var(--line);border-radius:16px;
+padding:30px 18px;text-align:center;transition:border-color.15s,background.15s;
+}
+.dropzone.drag{border-color:var(--accent);background:var(--surface)}
+.dropzone.big{font-size:17px;font-weight:700;margin:0 0 4px}
+.dropzone.small{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.drop-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{
+border:1px solid var(--line);background:var(--surface);border-radius:10px;
+padding:10px 18px;font-weight:600;display:inline-flex;align-items:center;gap:8px;
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:40px;padding:7px 13px;font-size:14px;border-radius:9px}
+
+details.paste{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px 14px}
+details.paste summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+details.paste textarea{
+width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;
+background:var(--surface2);padding:10px 12px;resize:vertical;font-size:14px;
+}
+details.paste.row{margin-top:10px;display:flex;justify-content:flex-end}
+
+section.panel{
+margin-top:18px;background:var(--surface);border:1px solid var(--line);
+border-radius:16px;padding:18px;box-shadow:var(--shadow);
+}
+section.panel h2{font-size:16px;margin:0 0 4px;color:var(--navy)}
+section.panel.hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+@media (max-width:620px){.opt-grid{grid-template-columns:1fr}}
+.opt-group{padding:8px 0;border-top:1px solid var(--line)}
+.opt-group:first-child,.opt-group:nth-child(2){border-top:none}
+@media (max-width:620px){.opt-group:nth-child(2){border-top:1px solid var(--line)}}
+.opt-group legend,.opt-group.glabel{font-weight:700;font-size:14px;padding:0;margin-bottom:4px}
+fieldset.opt-group{border-left:none;border-right:none;border-bottom:none;margin:0;min-width:0}
+label.check,label.radio{
+display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:44px;
+}
+label.check:hover,label.radio:hover{background:var(--surface2)}
+label.check input,label.radio input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+label.check.sub,label.radio.sub{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+
+.list-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 2px 12px}
+.list-head h2{font-size:17px;margin:0;color:var(--navy);flex:1}
+.list-head.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{
+border:1px solid var(--line);border-radius:16px;background:var(--surface);
+padding:34px 18px;text-align:center;color:var(--muted);
+}
+.empty p{margin:0}
+
+article.file{
+background:var(--surface);border:1px solid var(--line);border-radius:16px;
+padding:18px;margin-bottom:14px;box-shadow:var(--shadow);
+}
+article.file h3{margin:0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.fname{color:var(--muted);font-size:12.5px;margin:2px 0 0;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.stats li{
+background:var(--surface2);border:1px solid var(--line);border-radius:999px;
+padding:3px 11px;font-size:12.5px;color:var(--muted);
+}
+.stats li b{color:var(--ink);font-weight:700}
+.stats li.has{color:var(--ok);border-color:var(--ok)}
+.warn{
+margin-top:12px;background:var(--warn-bg);color:var(--warn-ink);
+border-radius:10px;padding:9px 12px;font-size:13.5px;
+}
+.preview-label{font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 0 6px;letter-spacing:.04em}
+pre.preview{
+margin:0;background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;
+font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+font-size:15px;line-height:1.9;max-height:300px;overflow:auto;
+}
+pre.preview.full{max-height:60vh}
+.file-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.file-actions.spacer{flex:1}
+.btn.danger{color:var(--accent)}
+
+@media (max-width:620px){.list-head{flex-direction:column;align-items:flex-start}.list-head h2{flex:none}}
+footer.note{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.8}
+footer.note a{color:inherit;text-underline-offset:3px;padding:6px 0;display:inline-block}
+
+.section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 2px 4px}
+.section-head h2{font-size:19px;margin:0;color:var(--navy);flex:1}
+.section-head a{color:var(--accent);font-weight:600;font-size:14px;padding:8px 4px}
+.split-panel h3{font-size:15px;margin:0 0 10px;color:var(--navy)}
+.split-block{padding:14px 0;border-top:1px solid var(--line)}
+.split-block:first-of-type{border-top:none}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.toolbar .spacer{flex:1}
+.muted{color:var(--muted);font-size:13.5px}
+#splitInput{width:100%;min-height:190px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:12px 14px;resize:vertical;font-size:15px;line-height:1.8}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+@media (max-width:620px){.mode-grid{grid-template-columns:1fr}}
+.size-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.size-row input[type=number]{width:110px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:8px 10px;font-size:16px}
+article.part{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.part-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.part-head h4{margin:0;font-size:15px;color:var(--navy)}
+.part-count{color:var(--muted);font-size:12.5px}
+.part-head .spacer{flex:1}
+.part-head label.pick{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-size:13.5px;font-weight:600}
+.part-head label.pick input{width:20px;height:20px;accent-color:var(--accent)}
+.btn.icon{min-width:44px;justify-content:center;padding:7px 10px}
+article.part textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;resize:vertical;font-size:14.5px;line-height:1.75}
+.ext-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ext-row .ext-label{font-size:12.5px;color:var(--muted);font-weight:700}
+#combineResult{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;max-height:320px;overflow:auto;font-size:14.5px;line-height:1.8;margin:10px 0 0}
+.split-msg{margin:12px 0;background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:14px}
+.split-msg .toolbar{margin-bottom:0}
+
+.dropzone .big{font-size:17px;font-weight:700;margin:0 0 4px}
+.dropzone .small{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+details.paste .row{margin-top:10px;display:flex;justify-content:flex-end}
+section.panel .hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+label.check .sub,label.radio .sub{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+.list-head .actions{display:flex;gap:8px;flex-wrap:wrap}
+.file-actions .spacer{flex:1}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+.marker-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.marker-row label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;flex:1;min-width:180px}
+.marker-row input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);padding:8px 10px;font-size:16px;width:100%}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<!-- Capacitor(Android)環境でのみ有効なネイティブ用シム。通常ブラウザでは何もしない -->
+<script src="native-shim.js"></script>
 </head>
 <body>
-  <header>ことば一撰 〜 言の葉を選る庵（極）</header>
-  
-  <div class="controls">
-    <strong style="color:var(--accent); font-size:13px; display:block; margin-bottom:6px;">① 言の葉の搬入（連続取り込み）</strong>
-    <input type="file" id="fileInput" accept=".txt">
-    <div class="btn-group-row">
-      <button onclick="appendImportedText(false)" style="background:#555; border-color:#333;">📋 ファイルを末尾に追記</button>
-      <button onclick="appendImportedText(true)" style="background:#555; border-color:#333;">⬆️ ファイルを先頭に挿入（逆流）</button>
-    </div>
-  </div>
+<div class="wrap">
 
-  <div class="controls">
-    <strong style="color:var(--accent); font-size:13px; display:block; margin-bottom:6px;">② 分割の条件（多彩な5モード）</strong>
-    <div class="radio-set"><label><input type="radio" name="mode" value="chars" checked> 指定文字数</label></div>
-    <div class="radio-set"><label><input type="radio" name="mode" value="char_blank"> 文字数（空行を維持）</label></div>
-    <div class="radio-set"><label><input type="radio" name="mode" value="ptag"> pタグ単位</label></div>
-    <div class="radio-set"><label><input type="radio" name="mode" value="star"> ★で抽出</label></div>
-    <div class="radio-set"><label><input type="radio" name="mode" value="mdnode"> リストノード単位</label></div>
-    <div class="radio-set"><label><input type="radio" name="mode" value="break_scene"> 「…」や空行の塊</label></div>
-    <br style="margin-bottom: 8px; display: block;">
-    <label>割安サイズ（文字数指定用）: <input type="number" id="sliceSize" value="2000" style="width:80px;" min="1"></label>
-    <span id="charCount" style="font-weight:bold; margin-left:10px;">文字数: 0</span>
-  </div>
+<header class="intro">
+<h1>原稿と会話ログを、推敲できる形に。</h1>
+<p>AIのべりすとから書き出した <b>.novel</b> ファイルを、プレーンテキスト（.txt）と、アウトライナー（WorkFlowy / Dynalist など）で開ける <b>OPML</b> に変換します。さらに自作アプリ「ことば一撰」の<b>分割・選り抜き</b>も合体しました。変換した本文をそのままPartに分けて、並べ替え・結合・ZIP保存までできます。さらに、AI Exporter形式の<b>AI会話ログ</b>から回答だけ・入力だけを抽出するツールも付きました。</p>
+<div class="privacy" role="note">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+<span><strong>ファイルは端末の外に出ません。</strong>読み込みも変換も分割も抽出も、すべてこの画面の中（ブラウザ内）だけで処理します。サーバーへの送信・保存は一切ありません。例外は、分割エリアの外部連携ボタン（PSA／うつりに／エディタ／執筆ノ間）を押したときだけ、その文章がURLで渡ります。押すまでは何も送りません。</span>
+</div>
+</header>
 
-  <textarea id="input" oninput="updateCharCount()" placeholder="ここに長文を入力・合流させてから、下の「分割してPart化」を押してください..."></textarea>
-  
-  <div class="controls" style="background:transparent; border:none; padding:10px 0;">
-    <button onclick="splitText()" style="background:var(--accent); border-color:#114565; font-weight:bold; font-size:16px; padding:0.6em 1.5em;">⚡ 現在の入力欄を分割してPart化（追加蓄積）</button>
-    <div class="btn-group-row">
-      <button onclick="toggleAllCheckboxes(true)">全選択</button>
-      <button onclick="toggleAllCheckboxes(false)">全解除</button>
-      <button onclick="resetSegmentsOnly()">やり直し（Partだけ消す）</button>
-      <button onclick="clearAll()" style="background:var(--danger); border-color:#8e181c;">クリア（全部初期化）</button>
-    </div>
-  </div>
-  
-  <div id="segments"></div>
-  
-  <div id="combineActions">
-    <strong style="color:var(--accent); font-size:14px; display:block; margin-bottom:8px;">◆ 選り抜かれた言の葉の統合・外部連携</strong>
-    <button onclick="combineSelected()">結合（現在の順序で）</button>
-    <span>結合文字数:<span id="combineCount" style="font-weight:bold; color:var(--accent);">0</span> 文字</span>
-    <button onclick="saveCombine()">保存結合</button>
-    <button onclick="shareCombine()">共有結合</button>
-    
-    <div style="margin-top: 0.8em; padding-top:8px; border-top:1px dashed var(--border);">
-      <span style="font-size:12px; color:var(--btn-text); display:block; margin-bottom:4px;">📥 庵から他モード・自作アプリへの引き渡し：</span>
-      <button onclick="openWithURL('https://luciamcode.github.io/PSA_kotonoha/', document.getElementById('combineResult').textContent)">→ PSA</button>
-      <button onclick="openWithURL('https://luciamcode.github.io/hana_utsurini/', document.getElementById('combineResult').textContent)">→ うつりに</button>
-      <button onclick="openWithURL('https://luciamcode.github.io/kotonoha_editor/', document.getElementById('combineResult').textContent)">→ エディタ</button>
-      <button onclick="openWithURL(NOVEL_MA_URL, document.getElementById('combineResult').textContent)" style="background:var(--accent); border-color:#114565;">→ 執筆ノ間（小説へ）</button>
-    </div>
-    <pre id="combineResult"></pre>
-  </div>
+<div class="section-head"><h2>1. 変換（.novel → txt / OPML）</h2><a href="#splitSection">2. 分割・選り抜きへ ↓</a><a href="#logSection">3. AI会話ログ抽出へ ↓</a></div>
+<div class="dropzone" id="dropzone">
+<p class="big">.novel ファイルをここにドロップ</p>
+<p class="small">複数ファイルの一括変換にも対応しています（.txt も読み込めます）。数十万字の長編でも変換できます</p>
+<div class="drop-actions">
+<button type="button" class="btn primary" id="pickBtn">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+ファイルを選ぶ
+</button>
+<button type="button" class="btn" id="sampleBtn">サンプルで試す</button>
+</div>
+<input type="file" id="fileInput" accept=".novel,.txt" multiple class="sr-only" aria-label=".novelファイルを選ぶ" />
+</div>
 
-  <script>
-    // 🌸 重要：ここにLucia様の「執筆ノ間」の完全なURLを設定してくださいませ
-    const NOVEL_MA_URL = 'https://luciamcode.github.io/writing-robby/';
+<details class="paste">
+<summary>ファイルではなく、内容を貼り付けて変換する</summary>
+<label class="sr-only" for="pasteArea">.novelファイルの中身を貼り付け</label>
+<textarea id="pasteArea" placeholder=".novel ファイルをテキストエディタで開いて、中身をそのまま貼り付けてください"></textarea>
+<div class="row"><button type="button" class="btn small" id="pasteBtn">貼り付けた内容を変換する</button></div>
+</details>
 
-    let tempImportedText = '';
-    const input = document.getElementById('input');
-    const segmentsDiv = document.getElementById('segments');
-    const charCountSpan = document.getElementById('charCount');
+<section class="panel" aria-labelledby="optTitle">
+<h2 id="optTitle">変換オプション</h2>
+<p class="hint">ダウンロードする時点で選ばれている設定が使われます。読み込んだあとに変えても大丈夫です。</p>
+<div class="opt-grid">
+<fieldset class="opt-group">
+<legend>テキスト（.txt）</legend>
+<label class="check">
+<input type="checkbox" id="optTxtTitle" checked />
+<span>先頭にタイトルを入れる</span>
+</label>
+<label class="check">
+<input type="checkbox" id="optTxtAppendix" />
+<span>メモリ・脚注・キャラクターブックを付録として末尾に付ける
+<span class="sub">オフのときは本文だけを書き出します</span></span>
+</label>
+</fieldset>
+<fieldset class="opt-group">
+<legend>OPML（アウトライナー用）</legend>
+<label class="check">
+<input type="checkbox" id="optOpmlAppendix" checked />
+<span>メモリ・脚注・キャラクターブックも別枝として含める</span>
+</label>
+<label class="check">
+<input type="checkbox" id="optOpmlHeadings" checked />
+<span>見出しらしい行を親ノードにする
+<span class="sub">「第○章」「第○話」「プロローグ」、すみ付き括弧で囲んだ見出し行、「■…」「# …」など</span></span>
+</label>
+</fieldset>
+<fieldset class="opt-group">
+<legend>OPMLのノード粒度</legend>
+<label class="radio">
+<input type="radio" name="granularity" value="paragraph" checked />
+<span>段落ごと<span class="sub">空行で区切られたまとまりが1ノード（推敲向け・おすすめ）</span></span>
+</label>
+<label class="radio">
+<input type="radio" name="granularity" value="line" />
+<span>行ごと<span class="sub">改行のたびに1ノード（細かく組み替えたいとき）</span></span>
+</label>
+</fieldset>
+</div>
+</section>
 
-    function openWithURL(url, text) {
-      if(!text.trim()) { alert("文章がありません。"); return; }
-      const encoded = encodeURIComponent(text);
-      // 帰り道として、この「庵」の現在のベースURL（パラメータを除く）を付与して送る
-      const myUrl = encodeURIComponent(window.location.origin + window.location.pathname);
-      window.open(`${url}?text=${encoded}&from_io=${myUrl}`, '_blank');
-    }
+<div class="list-head">
+<h2 id="listTitle">読み込んだ作品</h2>
+<div class="actions">
+<button type="button" class="btn small" id="dlAllTxt" disabled>全件.txt をZIP保存</button>
+<button type="button" class="btn small" id="dlAllOpml" disabled>全件.opml をZIP保存</button>
+<button type="button" class="btn small danger" id="clearAll" disabled>すべて消す</button>
+</div>
+</div>
+<div id="fileList">
+<div class="empty" id="emptyState">
+<p>まだファイルが読み込まれていません。<br />上の枠に.novel をドロップするか、「サンプルで試す」を押してみてください。</p>
+</div>
+</div>
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const incoming = params.get('text');
-      if (incoming) {
-        input.value = decodeURIComponent(incoming);
-        updateCharCount();
-      }
-    });
 
-    function updateCharCount() { charCountSpan.textContent = `文字数: ${input.value.length}`; }
+<section class="panel split-panel" id="splitSection" aria-labelledby="splitTitle">
+<h2 id="splitTitle" style="font-size:19px">2. 分割・選り抜き（ことば一撰）</h2>
+<p class="hint">上の変換カードから「分割・選り抜きへ送る」で本文を流し込むか、ここに直接貼り付けて単体でも使えます。Partに分けて選り抜き、順序を入れ替え、結合したりZIPでまとめて保存したりできます。</p>
 
-    document.getElementById('fileInput').addEventListener('change', e => {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => { tempImportedText = ev.target.result; alert("ファイル読込完了。追記か挿入を選んでください。"); };
-      reader.readAsText(file, 'UTF-8');
-    });
+<div class="split-block">
+<h3>① 言の葉の搬入（連続取り込み）</h3>
+<div class="toolbar">
+<button type="button" class="btn small" id="splitPickBtn">.txtファイルを選ぶ</button>
+<span class="muted" id="splitFileName">ファイル未選択</span>
+<input type="file" id="splitFileInput" accept=".txt,.md" class="sr-only" aria-label="分割エリアに取り込むテキストファイルを選ぶ" />
+</div>
+<div class="toolbar">
+<button type="button" class="btn small" id="splitAppendBtn" disabled>ファイルの内容を末尾に追記</button>
+<button type="button" class="btn small" id="splitPrependBtn" disabled>ファイルの内容を先頭に挿入（逆流）</button>
+</div>
+<label class="sr-only" for="splitInput">分割する文章</label>
+<textarea id="splitInput" placeholder="ここに長文を入力・合流させてから、下の「分割してPart化」を押してください"></textarea>
+<div class="toolbar">
+<span id="splitCharCount" style="font-weight:700">文字数: 0</span>
+<span class="spacer"></span>
+<button type="button" class="btn small danger" id="splitClearInput">入力欄を空にする</button>
+</div>
+</div>
 
-    function appendImportedText(isPrepend) {
-      const textToLoad = tempImportedText || "";
-      if(!textToLoad && !input.value) return;
-      if (isPrepend) input.value = textToLoad + (input.value ? "\n\n" : "") + input.value;
-      else input.value = input.value + (input.value ? "\n\n" : "") + textToLoad;
-      updateCharCount(); tempImportedText = ''; document.getElementById('fileInput').value = '';
-    }
+<div class="split-block">
+<h3>② 分割の条件</h3>
+<fieldset class="opt-group" style="border-top:none">
+<legend class="sr-only">分割モード</legend>
+<div class="mode-grid">
+<label class="radio"><input type="radio" name="splitMode" value="chars" checked /><span>指定文字数<span class="sub">目安サイズでPartに分ける</span></span></label>
+<label class="radio"><input type="radio" name="splitMode" value="char_blank" /><span>文字数（空行を維持）<span class="sub">行単位で積み上げ、空行を残す</span></span></label>
+<label class="radio"><input type="radio" name="splitMode" value="ptag" /><span>pタグ単位<span class="sub">&lt;p&gt;…&lt;/p&gt; ブロック単位で積み上げる</span></span></label>
+<label class="radio"><input type="radio" name="splitMode" value="star" /><span>★で抽出<span class="sub">★…★ で囲まれた部分だけ取り出す</span></span></label>
+<label class="radio"><input type="radio" name="splitMode" value="mdnode" /><span>リストノード単位<span class="sub">Markdownの「- 」ノード単位で積み上げる</span></span></label>
+<label class="radio"><input type="radio" name="splitMode" value="break_scene" /><span>「……」や空行の塊<span class="sub">空行または「……」で塊に割る</span></span></label>
+</div>
+</fieldset>
+<label class="check">
+<input type="checkbox" id="splitNoCut" checked />
+<span><b>文中で切らない</b>
+<span class="sub">まず段落（pタグ相当）を、次に文（。！？…と閉じ括弧まで）を単位に、目安サイズを超えない範囲で積み上げます。別アプリでpタグを付ける手間は不要です。1文単体が目安を超える場合だけ、やむを得ず文字数で切ります。オフにすると指定文字数で機械的に切ります。</span></span>
+</label>
+<div class="size-row">
+<label for="splitSize"><b>目安サイズ</b></label>
+<input type="number" id="splitSize" value="2000" min="1" step="100" inputmode="numeric" />
+<span>字（★抽出と「……」塊では使いません）</span>
+</div>
+<button type="button" class="btn primary" id="splitBtn">分割してPart化（追加蓄積）</button>
+</div>
 
-    function resetSegmentsOnly() { segmentsDiv.innerHTML = ''; document.getElementById('combineActions').style.display = 'none'; renumberSegments(); }
-    function clearAll() { input.value = ''; tempImportedText = ''; updateCharCount(); resetSegmentsOnly(); }
-    
-    function renumberSegments() {
-      document.querySelectorAll('.segment').forEach((seg, idx) => {
-        const h3 = seg.querySelector('h3'); if (h3) h3.textContent = `Part ${idx + 1}`;
-      });
-    }
-    function toggleAllCheckboxes(checked) { document.querySelectorAll('.segment input[type="checkbox"]').forEach(cb => cb.checked = checked); }
-    function moveSegmentUp(btn) { const seg = btn.closest('.segment'); const prev = seg.previousElementSibling; if (prev) { segmentsDiv.insertBefore(seg, prev); renumberSegments(); } }
-    function moveSegmentDown(btn) { const seg = btn.closest('.segment'); const next = seg.nextElementSibling; if (next) { segmentsDiv.insertBefore(next, seg); renumberSegments(); } }
+<div class="split-block">
+<div class="toolbar" style="margin-top:0">
+<h3 id="partsTitle" style="margin:0">Part（0件）</h3>
+<span class="spacer"></span>
+<button type="button" class="btn small" id="partsSelectAll">全選択</button>
+<button type="button" class="btn small" id="partsSelectNone">全解除</button>
+</div>
+<div class="toolbar">
+<button type="button" class="btn small primary" id="zipSelectedBtn">選択中PartをZIP保存</button>
+<button type="button" class="btn small" id="zipAllPartsBtn">全PartをZIP保存</button>
+<span class="spacer"></span>
+<button type="button" class="btn small" id="resetPartsBtn">やり直し（Partだけ消す）</button>
+<button type="button" class="btn small danger" id="clearSplitBtn">クリア（全部初期化）</button>
+</div>
+<div class="split-msg" id="splitMsg" hidden></div>
+<div id="segments"></div>
+<p class="muted" id="segmentsEmpty">まだPartがありません。文章を入れて「分割してPart化」を押してください。再分割すると既存Partの後ろに追加されます。</p>
+</div>
 
-    function splitText() {
-      const mode = document.querySelector('input[name="mode"]:checked').value;
-      const size = parseInt(document.getElementById('sliceSize').value, 10) || 1;
-      const text = input.value; if(!text.trim()) return;
-      let parts = [];
-      
-      if (mode === 'chars') {
-        for (let i = 0; i < text.length; i += size) parts.push(text.slice(i, i + size));
-      } else if (mode === 'char_blank') {
-        const lines = text.split('\n'); let currentChunk = [], currentLen = 0;
-        lines.forEach(line => {
-          if (currentLen + line.length > size && currentChunk.length > 0) { parts.push(currentChunk.join('\n')); currentChunk = [line]; currentLen = line.length; }
-          else { currentChunk.push(line); currentLen += line.length + 1; }
-        });
-        if (currentChunk.length) parts.push(currentChunk.join('\n'));
-      } else if (mode === 'ptag') {
-        const pblocks = text.match(/<p>[\s\S]*?<\/p>/gi) || []; let current = '';
-        pblocks.forEach(block => { if (current.length + block.length > size && current) { parts.push(current); current = block; } else { current += block; } });
-        if (current) parts.push(current);
-      } else if (mode === 'star') {
-        parts = (text.match(/★[^★]+★/g) || []).map(s => s.slice(1, -1));
-      } else if (mode === 'mdnode') {
-        parts = splitMarkdownByNode(text, size);
-      } else if (mode === 'break_scene') {
-        parts = text.split(/(?:\r?\n){2,}|……/g).filter(p => p.trim());
-      }
+<div class="split-block" id="combineBox" hidden>
+<h3>選り抜かれた言の葉の統合・外部連携</h3>
+<div class="toolbar">
+<button type="button" class="btn small primary" id="combineBtn">結合（現在の順序で）</button>
+<span>結合文字数: <b id="combineCount">0</b> 文字</span>
+<button type="button" class="btn small" id="saveCombineBtn">保存結合</button>
+<button type="button" class="btn small" id="shareCombineBtn">共有結合</button>
+<button type="button" class="btn small" id="shareCombineCodeBtn">```付きで共有</button>
+</div>
+<div class="ext-row" id="combineExtRow"><span class="ext-label">外部アプリへ送る:</span></div>
+<pre id="combineResult" aria-label="結合結果"></pre>
+</div>
+</section>
 
-      parts = parts.map(part => part.replace(/<\/p>/g, '</p>\n'));
-      const existingCount = segmentsDiv.querySelectorAll('.segment').length;
+<section class="panel split-panel" id="logSection" aria-labelledby="logTitle">
+<h2 id="logTitle" style="font-size:19px">3. AI会話ログ抽出</h2>
+<p class="hint">ブラウザ拡張機能 <b>AI Exporter</b>（saveai.net）のTXTエクスポート形式に対応しています。ChatGPT / Gemini / Claude / Grok / DeepSeek などの会話ログ（<code>you asked</code> / <code>message time:</code> / <code>&lt;名前&gt; response</code> の繰り返し）から、AIの回答だけ・作者の入力だけ・両方を整えて取り出します。AI側だけなら小説本文に近い形に、作者側だけなら設定・台詞・演出指示の資料集になります。元ログは変更しません。</p>
 
-      parts.forEach((part, i) => {
-        const totalIdx = existingCount + i;
-        const seg = document.createElement('div'); seg.className = 'segment';
-        const h3 = document.createElement('h3'); h3.textContent = `Part ${totalIdx+1}`; seg.appendChild(h3);
-        
-        const topControls = document.createElement('div'); topControls.className = 'segment-top-controls';
-        const upBtn = document.createElement('button'); upBtn.textContent = '▲'; upBtn.className = 'move-btn'; upBtn.onclick = () => moveSegmentUp(upBtn); topControls.appendChild(upBtn);
-        const downBtn = document.createElement('button'); downBtn.textContent = '▼'; downBtn.className = 'move-btn'; downBtn.onclick = () => moveSegmentDown(downBtn); topControls.appendChild(downBtn);
-        const chk = document.createElement('input'); chk.type = 'checkbox'; chk.id = `check${totalIdx}`; chk.checked = true; topControls.appendChild(chk);
-        seg.appendChild(topControls);
+<div class="dropzone" id="logDropzone">
+<p class="big">会話ログの .txt ファイルをここにドロップ</p>
+<p class="small">複数ファイルの一括抽出にも対応しています。数十万字のログでも処理できます</p>
+<div class="drop-actions">
+<button type="button" class="btn primary" id="logPickBtn">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+ファイルを選ぶ
+</button>
+<button type="button" class="btn" id="logSampleBtn">サンプルで試す</button>
+</div>
+<input type="file" id="logFileInput" accept=".txt,.md,.log" multiple class="sr-only" aria-label="会話ログのテキストファイルを選ぶ" />
+</div>
 
-        const ta = document.createElement('textarea'); ta.value = part; seg.appendChild(ta);
-        const saveBtn = document.createElement('button'); saveBtn.textContent = '保存'; saveBtn.onclick = () => downloadText(ta.value, `part${totalIdx+1}.txt`); seg.appendChild(saveBtn);
-        const shareBtn = document.createElement('button'); shareBtn.textContent = '共有'; shareBtn.onclick = () => { let t = ta.value; if (confirm('コードブロック付きで共有しますか？')) t = '```\n' + t + '\n```'; shareText(t); }; seg.appendChild(shareBtn);
-        
-        // 🌸 各パーツ小箱から「執筆ノ間」へ直接飛ばすボタンを新設
-        const toMaBtn = document.createElement('button'); toMaBtn.textContent = '→ 執筆ノ間';
-        toMaBtn.style.background = 'var(--accent)'; toMaBtn.style.borderColor = '#114565';
-        toMaBtn.onclick = () => openWithURL(NOVEL_MA_URL, ta.value);
-        seg.appendChild(toMaBtn);
+<details class="paste">
+<summary>ファイルではなく、ログの内容を貼り付けて抽出する</summary>
+<label class="sr-only" for="logPasteArea">会話ログの中身を貼り付け</label>
+<textarea id="logPasteArea" placeholder="エクスポートした会話ログを、そのまま貼り付けてください"></textarea>
+<div class="row"><button type="button" class="btn small" id="logPasteBtn">貼り付けたログを読み込む</button></div>
+</details>
 
-        const targets = [
-          {label:'PSA', url:'https://luciamcode.github.io/PSA_kotonoha/'},
-          {label:'うつりに', url:'https://luciamcode.github.io/hana_utsurini/'},
-          {label:'エディタ', url:'https://luciamcode.github.io/kotonoha_editor/'},
-        ];
-        targets.forEach(tgt => {
-          const btn = document.createElement('button'); btn.textContent = `→ ${tgt.label}`; btn.onclick = () => openWithURL(tgt.url, ta.value); seg.appendChild(btn);
-        });
-        segmentsDiv.appendChild(seg);
-      });
-      if (segmentsDiv.querySelectorAll('.segment').length) document.getElementById('combineActions').style.display = 'block';
-      renumberSegments();
-    }
+<div class="opt-grid" style="margin-top:14px">
+<fieldset class="opt-group">
+<legend>抽出対象</legend>
+<label class="radio">
+<input type="radio" name="logTarget" value="ai" checked />
+<span>AIの回答のみ<span class="sub">小説本文に近い形が得られます</span></span>
+</label>
+<label class="radio">
+<input type="radio" name="logTarget" value="author" />
+<span>作者の入力のみ<span class="sub">設定・台詞・演出指示の資料集になります</span></span>
+</label>
+<label class="radio">
+<input type="radio" name="logTarget" value="both" />
+<span>両方（整形）<span class="sub">管理用ヘッダーを除去し、「作者」「AI」の見出しに置き換えます</span></span>
+</label>
+</fieldset>
+<fieldset class="opt-group">
+<legend>付けるもの</legend>
+<label class="check">
+<input type="checkbox" class="log-opt" id="logOptTitle" checked />
+<span>冒頭にタイトルを入れる</span>
+</label>
+<label class="check">
+<input type="checkbox" class="log-opt" id="logOptDatetime" />
+<span>日時を残す<span class="sub">各ターンの頭に日時を付けます</span></span>
+</label>
+<label class="check">
+<input type="checkbox" class="log-opt" id="logOptNumber" />
+<span>ターン番号を付ける<span class="sub">元ログでの番号なので、RAWと照合できます</span></span>
+</label>
+<label class="check">
+<input type="checkbox" class="log-opt" id="logOptSeparator" checked />
+<span>ターン間に区切り線（---）を入れる</span>
+</label>
+</fieldset>
+</div>
 
-    function combineSelected() {
-      let combined = '';
-      document.querySelectorAll('.segment').forEach((seg) => {
-        const cb = seg.querySelector('input[type="checkbox"]');
-        if (cb && cb.checked) combined += seg.querySelector('textarea').value + '\n\n';
-      });
-      document.getElementById('combineResult').textContent = combined.trimEnd();
-      document.getElementById('combineCount').textContent = combined.length;
-    }
-    function saveCombine() { const t = document.getElementById('combineResult').textContent; if (!t) return; downloadText(t, 'combined.txt'); }
-    function shareCombine() { let t = document.getElementById('combineResult').textContent; if (!t) return; if (confirm('コードブロック付きで共有しますか？')) t = '```\n' + t + '\n```'; shareText(t); }
-    function downloadText(text, filename) { const b = new Blob([text], { type: 'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; a.click(); }
-    function shareText(text) { if (navigator.share) navigator.share({ text }); else navigator.clipboard.writeText(text).then(() => alert('コピーしました')); }
-    function splitMarkdownByNode(markdown, maxChars) { const nodeRegex = /^- [^\r\n]+(?:\r?\n(?!- [^\r\n]).*)*/gm; const nodes = markdown.match(nodeRegex) || [markdown]; const chunks = []; let current = ''; for (const node of nodes) { const nodeBlock = node.trimEnd() + '\n\n'; if (current.length + nodeBlock.length > maxChars) { chunks.push(current.trimEnd()); current = nodeBlock; } else { current += nodeBlock; } } if (current.trim()) chunks.push(current.trimEnd()); return chunks; }
-  </script>
+<details class="paste">
+<summary>上級者向け: マーカー文字列を変更する（他のAIのエクスポート用）</summary>
+<div class="marker-row">
+<label>作者側マーカー
+<input type="text" id="markerAuthor" value="you asked" autocomplete="off" spellcheck="false" />
+</label>
+<label>AI側マーカー
+<input type="text" id="markerAi" value="" placeholder="空欄なら自動判定（例: gemini response）" autocomplete="off" spellcheck="false" />
+</label>
+<button type="button" class="btn small" id="markerResetBtn">初期値に戻す</button>
+</div>
+<p class="muted" style="margin:10px 0 0">行全体がこの文字列と一致する行を区切りとして扱います（大文字小文字・前後の空白は無視）。AI側マーカーが空欄のときは「&lt;名前&gt; response」形式の行を自動判定し、名前をプラットフォーム名（Gemini、ChatGPTなど）として表示・見出しに使います。変更すると読み込み済みのログを再判定します。日時行は「message time: …」形式を読み取ります。</p>
+</details>
+
+<div class="list-head">
+<h2 id="logListTitle">読み込んだログ</h2>
+<div class="actions">
+<button type="button" class="btn small" id="logDlAllTxt" disabled>全件.txt をZIP保存</button>
+<button type="button" class="btn small" id="logDlAllMd" disabled>全件.md をZIP保存</button>
+<button type="button" class="btn small" id="logDlAllOpml" disabled>全件.opml をZIP保存</button>
+<button type="button" class="btn small danger" id="logClearAll" disabled>すべて消す</button>
+</div>
+</div>
+<div id="logList"></div>
+<p class="muted" style="margin-top:12px">注意: 本文の中にマーカーとまったく同じだけの行（例: <code>you asked</code> だけの行）があると、そこで区切られてしまいます。抽出結果のターン数が想定と違うときは、そのあたりを確認してください。</p>
+</section>
+
+<p class="sr-only" role="status" aria-live="polite" id="liveStatus"></p>
+
+<footer class="note">
+<p>.novel の内部形式は公式仕様が公開されていないため、<a href="https://wikiwiki.jp/ainove_wiki/novel%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%83%E3%83%88" target="_blank" rel="noopener">AIのべりすと Wiki「novelファイルフォーマット」</a>（2023年時点の推測形式）を参考に、形式が多少変わっていても本文を取り出せる寛容な読み取りにしています。区切りが見つからないファイルは、全体を本文として扱います。</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ----------.novel パーサ（寛容版） ---------- */
+var SECTION_SEP = "<|endofsection|>";
+var ENTRY_SEP = "<|entry|>";
+
+function decodeEntities(s){
+if(s.indexOf("&") === -1) return s;
+var ta = document.createElement("textarea");
+ta.innerHTML = s;
+return ta.value;
+}
+
+/* <br> を改行に戻し、span 等のタグを除去してテキスト化する */
+function htmlToText(s){
+if(!s) return "";
+var t = String(s);
+t = t.replace(/<br\s*\/?>/gi, "\n");
+t = t.replace(/<\/(p|div|li)>/gi, "\n");
+t = t.replace(/<[^>]*>/g, "");
+t = decodeEntities(t);
+t = t.replace(/\r\n?/g, "\n");
+/* 行末の空白を落とし、3行以上の空行は2行までに */
+t = t.split("\n").map(function(line){ return line.replace(/[ \t　]+$/, "");}).join("\n");
+t = t.replace(/\n{3,}/g, "\n\n");
+return t.trim();
+}
+
+function parseNovel(raw, fileName){
+var text = String(raw == null? "": raw).replace(/^﻿/, "");
+var baseName = (fileName || "").replace(/\.[^.]+$/, "");
+var result = {
+fileName: fileName || "貼り付けテキスト",
+title: "",
+body: "",
+memory: "",
+footnote: "",
+charBook: [], /* [{tag, desc}] */
+bannedWords: "",
+recognized: false, /* セクション区切りが見つかったか */
+sectionCount: 0
+};
+
+if(text.indexOf(SECTION_SEP) === -1){
+/* フォールバック: 全体を本文として扱う */
+result.body = htmlToText(text);
+result.title = baseName || "無題";
+return result;
+}
+
+var sections = text.split(SECTION_SEP);
+result.recognized = true;
+result.sectionCount = sections.length;
+function sec(i){ return i < sections.length? sections[i]: "";}
+
+result.body = htmlToText(sec(0));
+result.memory = htmlToText(sec(1));
+result.footnote = htmlToText(sec(2));
+/* sec(3) はパラメータ（数値の <> 区切り）なので変換対象外 */
+
+/* キャラクターブック: <|entry|> 区切りの「タグ名, 説明」ペア列 */
+var cbRaw = sec(4);
+if(cbRaw && cbRaw.trim()){
+var parts = cbRaw.split(ENTRY_SEP);
+for(var i = 0; i + 1 < parts.length; i += 2){
+var tag = htmlToText(parts[i]);
+var desc = htmlToText(parts[i + 1]);
+if(tag || desc) result.charBook.push({ tag: tag || "（タグ名なし）", desc: desc});
+}
+/* ペアにならなかった末尾があれば、説明なしの項目として拾う */
+if(parts.length % 2 === 1){
+var lastTag = htmlToText(parts[parts.length - 1]);
+if(lastTag) result.charBook.push({ tag: lastTag, desc: ""});
+}
+}
+
+result.bannedWords = htmlToText(sec(5).replace(/<<\|>>/g, "\n"));
+
+/* タイトルはセクション[6]。空・長すぎる・数字だけのときはファイル名にフォールバック */
+var titleCandidate = htmlToText(sec(6)).split("\n")[0].trim();
+if(titleCandidate && titleCandidate.length <= 200 &&!/^\d+$/.test(titleCandidate)){
+result.title = titleCandidate;
+}else{
+result.title = baseName || "無題";
+}
+return result;
+}
+
+/* ---------- テキスト構造のユーティリティ ---------- */
+function splitParagraphs(text){
+if(!text) return [];
+var blocks = text.split(/\n[ \t　]*\n/).map(function(b){ return b.trim();}).filter(Boolean);
+if(blocks.length <= 1){
+/* 空行区切りがなければ行を段落として扱う */
+var lines = text.split("\n").map(function(l){ return l.trim();}).filter(Boolean);
+return lines.length? lines: blocks;
+}
+return blocks;
+}
+
+function charCount(text){
+return text.replace(/\s/g, "").length;
+}
+
+var HEADING_RE = /^(#{1,6}\s|第[0-9０-９一二三四五六七八九十百千]+[章話節幕部巻編]|プロローグ|エピローグ|序章|終章|前編|後編|幕間|まえがき|あとがき|\u3010[^\u3011]{1,60}\u3011\s*$|[■●◆◇▼▶▽△○◎★☆])/;
+function isHeadingLine(line){
+var t = line.trim();
+if(!t || t.length > 60) return false;
+return HEADING_RE.test(t);
+}
+
+/* 本文をノードツリーにする: [{text, children:[...]}] */
+function bodyToNodes(body, granularity, useHeadings){
+var units;
+if(granularity === "line"){
+units = body.split("\n").map(function(l){ return l.trim();}).filter(Boolean);
+}else{
+units = splitParagraphs(body);
+}
+var roots = [];
+var currentHeading = null;
+units.forEach(function(unit){
+var lines = unit.split("\n");
+var first = lines[0].trim();
+if(useHeadings && isHeadingLine(first)){
+var node = { text: first.replace(/^#{1,6}\s+/, ""), children: [], isHeading: true };
+var rest = lines.slice(1).join("\n").trim();
+if(rest) node.children.push({ text: rest, children: []});
+roots.push(node);
+currentHeading = node;
+}else{
+var para = { text: unit, children: []};
+if(currentHeading) currentHeading.children.push(para);
+else roots.push(para);
+}
+});
+return roots;
+}
+
+/* ---------- 出力: プレーンテキスト ---------- */
+function buildTxt(work, opts){
+var out = "";
+if(opts.txtTitle && work.title) out += work.title + "\n\n";
+out += work.body + "\n";
+if(opts.txtAppendix){
+var appendix = [];
+if(work.memory) appendix.push("\u3010メモリ\u3011\n" + work.memory);
+if(work.footnote) appendix.push("\u3010脚注\u3011\n" + work.footnote);
+if(work.charBook.length){
+var cb = work.charBook.map(function(e){
+return "■" + e.tag + (e.desc? "\n" + e.desc: "");
+}).join("\n\n");
+appendix.push("\u3010キャラクターブック\u3011\n" + cb);
+}
+if(work.bannedWords) appendix.push("\u3010禁止ワード\u3011\n" + work.bannedWords);
+if(appendix.length) out += "\n\n" + appendix.join("\n\n") + "\n";
+}
+return out;
+}
+
+/* ---------- 出力: OPML ---------- */
+function escapeXmlAttr(s){
+return String(s)
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;")
+.replace(/\t/g, "&#9;")
+.replace(/\n/g, "&#10;");
+}
+function escapeXmlText(s){
+return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function outlineXml(node, indent){
+var pad = "";
+for(var i = 0; i < indent; i++) pad += " ";
+if(!node.children ||!node.children.length){
+return pad + '<outline text="' + escapeXmlAttr(node.text) + '"/>\n';
+}
+var s = pad + '<outline text="' + escapeXmlAttr(node.text) + '">\n';
+node.children.forEach(function(c){ s += outlineXml(c, indent + 1);});
+s += pad + "</outline>\n";
+return s;
+}
+
+function textBranch(label, text){
+return {
+text: label,
+children: splitParagraphs(text).map(function(p){ return { text: p, children: []};})
+};
+}
+
+function appendixBranches(work){
+var branches = [];
+if(work.memory) branches.push(textBranch("メモリ", work.memory));
+if(work.footnote) branches.push(textBranch("脚注", work.footnote));
+if(work.charBook.length){
+branches.push({
+text: "キャラクターブック",
+children: work.charBook.map(function(e){
+return { text: e.tag, children: e.desc ? [{ text: e.desc, children: [] }] : [] };
+})
+});
+}
+if(work.bannedWords) branches.push(textBranch("禁止ワード", work.bannedWords));
+return branches;
+}
+
+function hasAppendix(work){
+return !!(work.memory || work.footnote || work.charBook.length || work.bannedWords);
+}
+
+function buildBranches(work, opts, bodyNodes){
+var branches = [{
+text: "本文",
+children: bodyNodes || bodyToNodes(work.body, opts.granularity, opts.opmlHeadings)
+}];
+if(opts.opmlAppendix) branches = branches.concat(appendixBranches(work));
+return branches;
+}
+
+function countNodes(nodes){
+var n = 0;
+(nodes || []).forEach(function(node){ n += 1 + countNodes(node.children); });
+return n;
+}
+
+/* 生成前に表示するノード数の目安（ルート含む） */
+function estimateOpmlNodes(work, opts, bodyNodes){
+return 1 + countNodes(buildBranches(work, opts, bodyNodes));
+}
+
+/* 長編でも再計算しないよう、本文ノードをオプションごとにキャッシュする */
+function getBodyNodes(w, opts){
+var key = opts.granularity + "|" + opts.opmlHeadings;
+if(w._nodesKey !== key){
+w._nodes = bodyToNodes(w.parsed.body, opts.granularity, opts.opmlHeadings);
+w._nodesKey = key;
+}
+return w._nodes;
+}
+
+/* 見出し単位のセクションに分ける（見出し前の段落は「冒頭」） */
+function headingSections(bodyNodes){
+var sections = [];
+var intro = null;
+bodyNodes.forEach(function(node){
+if(node.isHeading){
+sections.push({ title: node.text, isHeading: true, nodes: [node] });
+intro = null;
+}else{
+if(!intro){
+intro = { title: "冒頭", isHeading: false, nodes: [] };
+sections.push(intro);
+}
+intro.nodes.push(node);
+}
+});
+return sections;
+}
+
+function opmlDocument(title, branches){
+var root = { text: title || "無題", children: branches };
+var lines = [
+'<?xml version="1.0" encoding="UTF-8"?>',
+'<opml version="2.0">',
+"  <head>",
+"    <title>" + escapeXmlText(title || "無題") + "</title>",
+"    <dateCreated>" + new Date().toUTCString() + "</dateCreated>",
+"  </head>",
+"  <body>"
+];
+lines.push(outlineXml(root, 2).replace(/\n$/, ""));
+lines.push("  </body>", "</opml>");
+return lines.join("\n") + "\n";
+}
+
+function buildOpml(work, opts, bodyNodes){
+return opmlDocument(work.title, buildBranches(work, opts, bodyNodes));
+}
+
+/* 見出しごとに分割したOPML群。設定（メモリ等）は最後に別ファイルにする */
+function buildSplitOpmls(work, opts, bodyNodes){
+var base = safeFileBase(work.title, work.fileName);
+var files = [];
+headingSections(bodyNodes).forEach(function(sec, i){
+var num = ("0" + (i + 1)).slice(-2);
+files.push({
+filename: base + "_" + num + "_" + safeFileBase(sec.title, "無題") + ".opml",
+content: opmlDocument((work.title || "無題") + "｜" + sec.title,
+[{ text: "本文", children: sec.nodes }])
+});
+});
+if(opts.opmlAppendix && hasAppendix(work)){
+files.push({
+filename: base + "_設定.opml",
+content: opmlDocument((work.title || "無題") + "｜設定", appendixBranches(work))
+});
+}
+return files;
+}
+
+/* ---------- ダウンロード ---------- */
+function safeFileBase(title, fallback){
+var name = (title || fallback || "無題").replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, " ").trim();
+if(name.length > 80) name = name.slice(0, 80).trim();
+return name || "無題";
+}
+function downloadText(filename, content, mime){
+var blob = new Blob([content], { type: mime + ";charset=utf-8"});
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = filename;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(function(){ URL.revokeObjectURL(url);}, 4000);
+}
+
+
+/* ---------- ZIP生成（無圧縮store方式・自前実装） ---------- */
+/* ZIP-LOGIC-START */
+var CRC_TABLE = null;
+function crc32(bytes){
+if(!CRC_TABLE){
+CRC_TABLE = new Int32Array(256);
+for(var n = 0; n < 256; n++){
+var c = n;
+for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+CRC_TABLE[n] = c;
+}
+}
+var crc = -1;
+for(var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+return (crc ^ -1) >>> 0;
+}
+function makeZipBlob(files){
+var enc = new TextEncoder();
+var now = new Date();
+var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((Math.floor(now.getSeconds() / 2)) & 31);
+var dosDate = (((Math.max(0, now.getFullYear() - 1980)) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+var chunks = [], central = [], offset = 0;
+var seen = {};
+files.forEach(function(f){
+var name = f.name || "file.txt";
+if(seen[name]){
+var dot = name.lastIndexOf(".");
+var stem = dot > 0 ? name.slice(0, dot) : name;
+var ext = dot > 0 ? name.slice(dot) : "";
+var n = 2;
+while(seen[stem + " (" + n + ")" + ext]) n++;
+name = stem + " (" + n + ")" + ext;
+}
+seen[name] = true;
+var nameBytes = enc.encode(name);
+var data = typeof f.content === "string" ? enc.encode(f.content) : f.content;
+var crc = crc32(data);
+var local = new DataView(new ArrayBuffer(30));
+local.setUint32(0, 0x04034b50, true);
+local.setUint16(4, 20, true);
+local.setUint16(6, 0x0800, true); /* UTF-8ファイル名 */
+local.setUint16(8, 0, true); /* store */
+local.setUint16(10, dosTime, true);
+local.setUint16(12, dosDate, true);
+local.setUint32(14, crc, true);
+local.setUint32(18, data.length, true);
+local.setUint32(22, data.length, true);
+local.setUint16(26, nameBytes.length, true);
+local.setUint16(28, 0, true);
+chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+var cen = new DataView(new ArrayBuffer(46));
+cen.setUint32(0, 0x02014b50, true);
+cen.setUint16(4, 20, true);
+cen.setUint16(6, 20, true);
+cen.setUint16(8, 0x0800, true);
+cen.setUint16(10, 0, true);
+cen.setUint16(12, dosTime, true);
+cen.setUint16(14, dosDate, true);
+cen.setUint32(16, crc, true);
+cen.setUint32(20, data.length, true);
+cen.setUint32(24, data.length, true);
+cen.setUint16(28, nameBytes.length, true);
+cen.setUint32(42, offset, true);
+central.push(new Uint8Array(cen.buffer), nameBytes);
+offset += 30 + nameBytes.length + data.length;
+});
+var centralSize = central.reduce(function(a, c){ return a + c.length; }, 0);
+var end = new DataView(new ArrayBuffer(22));
+end.setUint32(0, 0x06054b50, true);
+end.setUint16(8, files.length, true);
+end.setUint16(10, files.length, true);
+end.setUint32(12, centralSize, true);
+end.setUint32(16, offset, true);
+return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), { type: "application/zip" });
+}
+/* ZIP-LOGIC-END */
+function downloadZip(filename, files){
+var blob = makeZipBlob(files);
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = filename;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+
+/* ---------- UI ---------- */
+var works = []; /* {id, parsed} */
+var nextId = 1;
+
+var els = {
+dropzone: document.getElementById("dropzone"),
+pickBtn: document.getElementById("pickBtn"),
+sampleBtn: document.getElementById("sampleBtn"),
+fileInput: document.getElementById("fileInput"),
+pasteArea: document.getElementById("pasteArea"),
+pasteBtn: document.getElementById("pasteBtn"),
+fileList: document.getElementById("fileList"),
+listTitle: document.getElementById("listTitle"),
+dlAllTxt: document.getElementById("dlAllTxt"),
+dlAllOpml: document.getElementById("dlAllOpml"),
+clearAll: document.getElementById("clearAll"),
+live: document.getElementById("liveStatus")
+};
+
+function readOptions(){
+var gran = document.querySelector('input[name="granularity"]:checked');
+return {
+txtTitle: document.getElementById("optTxtTitle").checked,
+txtAppendix: document.getElementById("optTxtAppendix").checked,
+opmlAppendix: document.getElementById("optOpmlAppendix").checked,
+opmlHeadings: document.getElementById("optOpmlHeadings").checked,
+granularity: gran? gran.value: "paragraph"
+};
+}
+
+function announce(msg){ els.live.textContent = msg;}
+
+function addWork(parsed){
+works.push({ id: nextId++, parsed: parsed});
+render();
+}
+
+function render(){
+els.fileList.innerHTML = "";
+var has = works.length > 0;
+els.dlAllTxt.disabled =!has;
+els.dlAllOpml.disabled =!has;
+els.clearAll.disabled =!has;
+els.listTitle.textContent = has? "読み込んだ作品（" + works.length + "件）": "読み込んだ作品";
+
+if(!has){
+var empty = document.createElement("div");
+empty.className = "empty";
+empty.innerHTML = "<p>まだファイルが読み込まれていません。<br>上の枠に.novel をドロップするか、「サンプルで試す」を押してみてください。</p>";
+els.fileList.appendChild(empty);
+return;
+}
+works.forEach(function(w){ els.fileList.appendChild(renderCard(w));});
+}
+
+function statItem(html, has){
+var li = document.createElement("li");
+if(has) li.className = "has";
+li.innerHTML = html;
+return li;
+}
+
+function renderCard(w){
+var p = w.parsed;
+var opts = readOptions();
+var bodyNodes = getBodyNodes(w, opts);
+var nodeEstimate = estimateOpmlNodes(p, opts, bodyNodes);
+var sections = headingSections(bodyNodes);
+var card = document.createElement("article");
+card.className = "file";
+
+var h = document.createElement("h3");
+h.textContent = p.title;
+card.appendChild(h);
+
+var fn = document.createElement("p");
+fn.className = "fname";
+fn.textContent = p.fileName;
+card.appendChild(fn);
+
+var stats = document.createElement("ul");
+stats.className = "stats";
+stats.appendChild(statItem("本文 <b>" + charCount(p.body).toLocaleString("ja-JP") + "字</b>"));
+stats.appendChild(statItem("<b>" + splitParagraphs(p.body).length.toLocaleString("ja-JP") + "</b> 段落"));
+if(p.memory) stats.appendChild(statItem("メモリあり", true));
+if(p.footnote) stats.appendChild(statItem("脚注あり", true));
+if(p.charBook.length) stats.appendChild(statItem("キャラクターブック <b>" + p.charBook.length + "件</b>", true));
+stats.appendChild(statItem("OPML 約<b>" + nodeEstimate.toLocaleString("ja-JP") + "ノード</b>"));
+card.appendChild(stats);
+
+if(nodeEstimate > 3000){
+var bigNote = document.createElement("p");
+bigNote.className = "warn";
+var advice = "OPMLが約" + nodeEstimate.toLocaleString("ja-JP") + "ノードと多めです。アウトライナー側が重く感じる場合は、";
+if(opts.granularity === "line") advice += "粒度を「行ごと」より「段落ごと」に変えるか、";
+if(!opts.opmlHeadings) advice += "「見出しらしい行を親ノードにする」をオンにして";
+advice += "「見出しごとにOPML分割ZIP保存」で章ごとに分けて取り込むと推敲しやすくなります。";
+bigNote.textContent = advice;
+card.appendChild(bigNote);
+}
+
+if(!p.recognized){
+var warn = document.createElement("p");
+warn.className = "warn";
+warn.textContent = "セクション区切りが見つからなかったため、ファイル全体を本文として読み込みました。";
+card.appendChild(warn);
+}else if(!p.body){
+var warn2 = document.createElement("p");
+warn2.className = "warn";
+warn2.textContent = "本文が空のようです。メモリやキャラクターブックだけのファイルかもしれません。";
+card.appendChild(warn2);
+}
+
+var label = document.createElement("p");
+label.className = "preview-label";
+label.textContent = "本文プレビュー";
+card.appendChild(label);
+
+var pre = document.createElement("pre");
+pre.className = "preview";
+var PREVIEW_LEN = 1200;
+var headText = p.body.length > PREVIEW_LEN ? p.body.slice(0, PREVIEW_LEN) + "\n……" : (p.body || "（本文なし）");
+var tailText = "……\n" + p.body.slice(-PREVIEW_LEN);
+if(p.body.length > PREVIEW_LEN) label.textContent = "本文プレビュー（先頭）";
+pre.textContent = headText;
+card.appendChild(pre);
+
+var actions = document.createElement("div");
+actions.className = "file-actions";
+
+if(p.body.length > PREVIEW_LEN * 2){
+var tailBtn = document.createElement("button");
+tailBtn.type = "button";
+tailBtn.className = "btn small";
+tailBtn.textContent = "末尾を見る";
+var showingTail = false;
+tailBtn.addEventListener("click", function(){
+showingTail = !showingTail;
+pre.textContent = showingTail ? tailText : headText;
+label.textContent = showingTail ? "本文プレビュー（末尾）" : "本文プレビュー（先頭）";
+tailBtn.textContent = showingTail ? "先頭に戻る" : "末尾を見る";
+});
+actions.appendChild(tailBtn);
+}
+
+var spacer = document.createElement("span");
+spacer.className = "spacer";
+actions.appendChild(spacer);
+
+var txtBtn = document.createElement("button");
+txtBtn.type = "button";
+txtBtn.className = "btn small";
+txtBtn.textContent = ".txt を保存";
+txtBtn.addEventListener("click", function(){
+downloadText(safeFileBase(p.title, p.fileName) + ".txt", buildTxt(p, readOptions()), "text/plain");
+announce(p.title + " のテキストを保存しました");
+});
+actions.appendChild(txtBtn);
+
+var opmlBtn = document.createElement("button");
+opmlBtn.type = "button";
+opmlBtn.className = "btn small primary";
+opmlBtn.textContent = ".opml を保存";
+opmlBtn.addEventListener("click", function(){
+downloadText(safeFileBase(p.title, p.fileName) + ".opml", buildOpml(p, readOptions()), "text/x-opml");
+announce(p.title + " のOPMLを保存しました");
+});
+actions.appendChild(opmlBtn);
+
+var headingCount = sections.filter(function(sec){ return sec.isHeading; }).length;
+if(headingCount >= 2){
+var splitCount = sections.length + ((opts.opmlAppendix && hasAppendix(p)) ? 1 : 0);
+var splitBtn = document.createElement("button");
+splitBtn.type = "button";
+splitBtn.className = "btn small";
+splitBtn.textContent = "見出しごとにOPML分割ZIP保存（" + splitCount + "件）";
+splitBtn.addEventListener("click", function(){
+var o = readOptions();
+var files = buildSplitOpmls(p, o, getBodyNodes(w, o)).map(function(f){
+return { name: f.filename, content: f.content };
+});
+downloadZip(safeFileBase(p.title, p.fileName) + "_opml分割.zip", files);
+announce(p.title + " を見出しごとに " + files.length + " 件のOPMLに分け、ZIPで保存しました");
+});
+actions.appendChild(splitBtn);
+}
+
+var sendBtn = document.createElement("button");
+sendBtn.type = "button";
+sendBtn.className = "btn small";
+sendBtn.textContent = "分割・選り抜きへ送る";
+sendBtn.addEventListener("click", function(){ sendWorkToSplit(p); });
+actions.appendChild(sendBtn);
+
+var removeBtn = document.createElement("button");
+removeBtn.type = "button";
+removeBtn.className = "btn small danger";
+removeBtn.textContent = "外す";
+removeBtn.setAttribute("aria-label", p.title + " を一覧から外す");
+removeBtn.addEventListener("click", function(){
+works = works.filter(function(x){ return x.id!== w.id;});
+render();
+announce(p.title + " を外しました");
+});
+actions.appendChild(removeBtn);
+
+card.appendChild(actions);
+return card;
+}
+
+/* ---------- ファイル読み込み ---------- */
+function handleFiles(fileList){
+var files = Array.prototype.slice.call(fileList || []);
+if(!files.length) return;
+var pending = files.length;
+files.forEach(function(file){
+var done = function(text){
+addWork(parseNovel(text, file.name));
+pending--;
+if(pending === 0) announce(files.length + "件のファイルを読み込みました");
+};
+if(file.text){
+file.text().then(done).catch(function(){ readWithReader(file, done);});
+}else{
+readWithReader(file, done);
+}
+});
+}
+function readWithReader(file, done){
+var reader = new FileReader();
+reader.onload = function(){ done(String(reader.result || ""));};
+reader.onerror = function(){ done("");};
+reader.readAsText(file, "UTF-8");
+}
+
+els.pickBtn.addEventListener("click", function(){ els.fileInput.click();});
+els.fileInput.addEventListener("change", function(){
+handleFiles(els.fileInput.files);
+els.fileInput.value = "";
+});
+
+["dragenter", "dragover"].forEach(function(ev){
+els.dropzone.addEventListener(ev, function(e){
+e.preventDefault();
+els.dropzone.classList.add("drag");
+});
+});
+["dragleave", "drop"].forEach(function(ev){
+els.dropzone.addEventListener(ev, function(e){
+e.preventDefault();
+els.dropzone.classList.remove("drag");
+});
+});
+els.dropzone.addEventListener("drop", function(e){
+if(e.dataTransfer) handleFiles(e.dataTransfer.files);
+});
+/* 枠の外に落としてもブラウザがファイルを開かないように */
+["dragover", "drop"].forEach(function(ev){
+window.addEventListener(ev, function(e){ e.preventDefault();});
+});
+
+els.pasteBtn.addEventListener("click", function(){
+var text = els.pasteArea.value;
+if(!text.trim()){
+announce("貼り付け欄が空です");
+els.pasteArea.focus();
+return;
+}
+addWork(parseNovel(text, "貼り付けテキスト"));
+els.pasteArea.value = "";
+announce("貼り付けた内容を読み込みました");
+});
+
+/* ---------- 全件ダウンロード ---------- */
+function downloadAll(kind){
+var opts = readOptions();
+var files = works.map(function(w){
+var p = w.parsed;
+return kind === "txt"
+? { name: safeFileBase(p.title, p.fileName) + ".txt", content: buildTxt(p, opts) }
+: { name: safeFileBase(p.title, p.fileName) + ".opml", content: buildOpml(p, opts) };
+});
+downloadZip(kind === "txt" ? "のべりすと変換_txt.zip" : "のべりすと変換_opml.zip", files);
+announce(works.length + "件をZIPにまとめて保存しました");
+}
+els.dlAllTxt.addEventListener("click", function(){ downloadAll("txt");});
+els.dlAllOpml.addEventListener("click", function(){ downloadAll("opml");});
+document.querySelectorAll("section.panel input").forEach(function(input){
+input.addEventListener("change", function(){ if(works.length) render(); });
+});
+els.clearAll.addEventListener("click", function(){
+works = [];
+render();
+announce("一覧を空にしました");
+});
+
+/* ---------- サンプル（架空のダミー作品） ---------- */
+function buildSampleNovel(){
+var body = [
+"プロローグ",
+"港町の外れに、もう何年も使われていない灯台があった。白い壁は潮風に削られ、てっぺんの明かりはとっくに消えている。",
+"それでも毎晩、決まった時刻に窓へ明かりがともるのだと、漁師たちは噂していた。",
+"第一章　猫のいる灯台",
+"ミルは灯台守の猫である。正確に言えば、灯台守だった老人の猫だった。",
+"老人が亡くなってから三年、ミルはひとりで灯台に住み続けている。誰が餌を運んでいるのか、町のみんなが知っていて、誰も口にしない。",
+"「今日も来たのかい」",
+"声をかけたのは、夕方の見回りに来た郵便配達の青年だった。ミルは尾を一度だけ振って、階段をのぼっていく。",
+"\u3010灯台の内部\u3011",
+"螺旋階段は百二十段。途中の踊り場には、老人が集めた漂着物の棚がある。ガラス瓶、錆びた鍵、名前の読めない表札。",
+"<span id=\"ai_output\" style=\"color: rgb(0, 0, 255);\">青年は棚の前で足を止めた。表札の文字が、夕日を受けて一瞬だけ読めた気がしたのだ。</span>",
+"第二章　読めなかった名前",
+"翌日、青年は懐中電灯を持って戻ってきた。ミルは棚の前に座り、じっと彼を見つめている。",
+"「見せてくれるかい」",
+"ミルはゆっくりと瞬きをした。それが許可の合図だと、青年はなぜか分かった。"
+].join("<br><br>");
+var memory = "舞台は小さな港町。灯台守の老人は三年前に死去。猫のミルが灯台に住み続けている。郵便配達の青年が主人公で、穏やかで静かな文体を保つこと。";
+var footnote = "表札の名前は最終章まで明かさない。ミルの正体にも触れない。";
+var params = "70<>20<>100<>40<>80<>5<>512<>NaN<>0<>NaN<>10<>128<>100<>10<>10<>5<>5<>95<>5<>5<>novel<>false<>false<>0<>";
+var charBook = [
+"ミル", "白い毛並みの老猫。灯台に住む。人の言葉は話さないが、合図のような仕草をする。",
+"郵便配達の青年", "港町に赴任してきたばかり。穏やかで好奇心が強い。名前はまだ決めていない。",
+"灯台", "港町の外れにある使われていない灯台。螺旋階段は百二十段。漂着物の棚がある。"
+].join(ENTRY_SEP) + ENTRY_SEP;
+var banned = "突然の爆発<<|>>スマホ";
+var sections = [body, memory, footnote, params, charBook, banned,
+"灯台守の猫ミル（サンプル）", "0", "", "", "", "", "0", "0"];
+return sections.join(SECTION_SEP);
+}
+
+els.sampleBtn.addEventListener("click", function(){
+addWork(parseNovel(buildSampleNovel(), "sample.novel"));
+announce("サンプルを読み込みました");
+document.getElementById("listTitle").scrollIntoView({ behavior: "smooth", block: "start"});
+});
+
+
+/* ---------- 分割・選り抜き（ことば一撰 合体） ---------- */
+/* SPLIT-LOGIC-START */
+function hardSlice(text, size){
+var chars = Array.from(text);
+var out = [];
+for(var i = 0; i < chars.length; i += size) out.push(chars.slice(i, i + size).join(""));
+return out.length ? out : [""];
+}
+/* 文単位に割る。戻り値は {text, sep}（sepは前の文との区切り） */
+function splitSentenceTokens(text){
+var out = [], start = 0, i = 0, sep = "";
+var ENDERS = "。！？…";
+var CLOSERS = "」』）】〕〉》”’";
+while(i < text.length){
+var ch = text[i];
+if(ENDERS.indexOf(ch) !== -1){
+var j = i + 1;
+while(j < text.length && (ENDERS.indexOf(text[j]) !== -1 || CLOSERS.indexOf(text[j]) !== -1)) j++;
+var piece = text.slice(start, j).trim();
+if(piece) out.push({ text: piece, sep: sep });
+sep = "";
+start = j; i = j;
+}else if(ch === "\n"){
+var linePiece = text.slice(start, i).trim();
+if(linePiece) out.push({ text: linePiece, sep: sep });
+sep = "\n";
+start = i + 1; i = start;
+}else{
+i++;
+}
+}
+var rest = text.slice(start).trim();
+if(rest) out.push({ text: rest, sep: sep });
+return out;
+}
+/* 単位が目安を超える場合、文→（1文も超える場合のみ）文字数 の順に細かくする */
+function expandUnit(text, sep, size){
+if(text.length <= size) return [{ text: text, sep: sep }];
+var tokens = [];
+splitSentenceTokens(text).forEach(function(st, idx){
+var stSep = idx === 0 ? sep : st.sep;
+if(st.text.length <= size){
+tokens.push({ text: st.text, sep: stSep });
+}else{
+hardSlice(st.text, size).forEach(function(piece, k){
+tokens.push({ text: piece, sep: k === 0 ? stSep : "" });
+});
+}
+});
+return tokens.length ? tokens : [{ text: text, sep: sep }];
+}
+function packTokens(tokens, size){
+var parts = [], current = "";
+tokens.forEach(function(t){
+if(!t.text) return;
+if(current && current.length + t.sep.length + t.text.length > size){
+parts.push(current);
+current = t.text;
+}else{
+current = current ? current + t.sep + t.text : t.text;
+}
+});
+if(current) parts.push(current);
+return parts;
+}
+/* 段落（空行区切り。なければ行）をpタグ相当の単位として積み上げる */
+function splitNoCut(text, size){
+var paragraphs = text.split(/\n[ \t　]*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+var units, sep;
+if(paragraphs.length > 1){ units = paragraphs; sep = "\n\n"; }
+else{
+units = text.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
+sep = "\n";
+}
+var tokens = [];
+units.forEach(function(u, idx){
+expandUnit(u, idx === 0 ? "" : sep, size).forEach(function(t){ tokens.push(t); });
+});
+return packTokens(tokens, size);
+}
+function splitMarkdownByNode(markdown, maxChars){
+var nodeRegex = /^- [^\r\n]+(?:\r?\n(?!- [^\r\n]).*)*/gm;
+var nodes = markdown.match(nodeRegex) || [markdown];
+var chunks = [], current = "";
+nodes.forEach(function(node){
+var nodeBlock = node.trimEnd() + "\n\n";
+if(current && current.length + nodeBlock.length > maxChars){
+chunks.push(current.trimEnd());
+current = nodeBlock;
+}else{
+current += nodeBlock;
+}
+});
+if(current.trim()) chunks.push(current.trimEnd());
+return chunks;
+}
+function splitByMode(text, mode, size, noCut){
+var parts = [];
+if(mode === "chars"){
+parts = noCut ? splitNoCut(text, size) : hardSlice(text, size);
+}else if(mode === "char_blank"){
+var tokens = [];
+text.split("\n").forEach(function(line, idx){
+if(noCut && line.length > size){
+expandUnit(line, idx === 0 ? "" : "\n", size).forEach(function(t){ tokens.push(t); });
+}else{
+tokens.push({ text: line, sep: idx === 0 ? "" : "\n" });
+}
+});
+/* 空行トークンも区切りとして数えるため、空文字は改行だけ残す */
+parts = [];
+var current = "";
+tokens.forEach(function(t){
+var addition = (current ? t.sep : "") + t.text;
+if(current && current.length + addition.length > size){
+parts.push(current);
+current = t.text;
+}else{
+current += addition;
+}
+});
+if(current) parts.push(current);
+}else if(mode === "ptag"){
+var pblocks = text.match(/<p>[\s\S]*?<\/p>/gi) || [];
+var cur = "";
+pblocks.forEach(function(block){
+if(cur && cur.length + block.length > size){ parts.push(cur); cur = block; }
+else cur += block;
+});
+if(cur) parts.push(cur);
+}else if(mode === "star"){
+parts = (text.match(/★[^★]+★/g) || []).map(function(x){ return x.slice(1, -1); });
+}else if(mode === "mdnode"){
+parts = splitMarkdownByNode(text, size);
+}else if(mode === "break_scene"){
+parts = text.split(/(?:\r?\n){2,}|……/g).filter(function(x){ return x.trim(); });
+}
+return parts.map(function(part){ return part.replace(/<\/p>/g, "</p>\n"); })
+.filter(function(part){ return part.trim().length > 0; });
+}
+/* SPLIT-LOGIC-END */
+
+var EXTERNAL_APPS = [
+{ label: "PSA", url: "https://luciamcode.github.io/PSA_kotonoha/" },
+{ label: "うつりに", url: "https://luciamcode.github.io/hana_utsurini/" },
+{ label: "エディタ", url: "https://luciamcode.github.io/kotonoha_editor/" },
+{ label: "執筆ノ間", url: "https://luciamcode.github.io/writing-robby/" }
+];
+var splitState = { tempText: "", tempName: "", prefix: "" };
+var splitEls = {
+input: document.getElementById("splitInput"),
+charCount: document.getElementById("splitCharCount"),
+fileInput: document.getElementById("splitFileInput"),
+fileName: document.getElementById("splitFileName"),
+appendBtn: document.getElementById("splitAppendBtn"),
+prependBtn: document.getElementById("splitPrependBtn"),
+size: document.getElementById("splitSize"),
+noCut: document.getElementById("splitNoCut"),
+segments: document.getElementById("segments"),
+segmentsEmpty: document.getElementById("segmentsEmpty"),
+partsTitle: document.getElementById("partsTitle"),
+msg: document.getElementById("splitMsg"),
+combineBox: document.getElementById("combineBox"),
+combineResult: document.getElementById("combineResult"),
+combineCount: document.getElementById("combineCount")
+};
+
+function updateSplitCharCount(){
+splitEls.charCount.textContent = "文字数: " + splitEls.input.value.length.toLocaleString("ja-JP");
+}
+splitEls.input.addEventListener("input", updateSplitCharCount);
+
+function showSplitMsg(message, actionLabel, actionFn){
+splitEls.msg.innerHTML = "";
+var span = document.createElement("span");
+span.textContent = message;
+splitEls.msg.appendChild(span);
+if(actionLabel && actionFn){
+var row = document.createElement("div");
+row.className = "toolbar";
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn small primary";
+btn.textContent = actionLabel;
+btn.addEventListener("click", function(){ hideSplitMsg(); actionFn(); });
+var cancel = document.createElement("button");
+cancel.type = "button";
+cancel.className = "btn small";
+cancel.textContent = "やめる";
+cancel.addEventListener("click", hideSplitMsg);
+row.appendChild(btn);
+row.appendChild(cancel);
+splitEls.msg.appendChild(row);
+}
+splitEls.msg.hidden = false;
+splitEls.msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function hideSplitMsg(){ splitEls.msg.hidden = true; splitEls.msg.innerHTML = ""; }
+
+function shareTextContent(text, withCode){
+if(!text.trim()){ showSplitMsg("共有する文章がありません。"); return; }
+var t = withCode ? "```\n" + text + "\n```" : text;
+if(navigator.share){
+navigator.share({ text: t }).catch(function(){ /* キャンセル時は何もしない */ });
+}else if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(t).then(function(){
+announce("クリップボードにコピーしました");
+showSplitMsg("共有機能が使えない環境のため、クリップボードにコピーしました。");
+}).catch(function(){ showSplitMsg("コピーできませんでした。文章を選択して手動でコピーしてください。"); });
+}else{
+showSplitMsg("この環境では共有・コピーが使えません。文章を選択して手動でコピーしてください。");
+}
+}
+
+function openExternal(app, text){
+if(!text.trim()){ showSplitMsg("送る文章がありません。"); return; }
+var go = function(){
+window.open(app.url + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+};
+if(text.length > 8000){
+showSplitMsg("「" + app.label + "」へ送る文章が" + text.length.toLocaleString("ja-JP") + "字あります。URLに載せるため、長すぎると途中で切れたり開けなかったりすることがあります。Partを分けて送るのがおすすめです。",
+"それでも送る", go);
+}else{
+go();
+}
+}
+function buildExtRow(getText){
+var row = document.createElement("div");
+row.className = "ext-row";
+var label = document.createElement("span");
+label.className = "ext-label";
+label.textContent = "外部アプリへ送る:";
+row.appendChild(label);
+EXTERNAL_APPS.forEach(function(app){
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn small";
+btn.textContent = "→ " + app.label;
+btn.addEventListener("click", function(){ openExternal(app, getText()); });
+row.appendChild(btn);
+});
+return row;
+}
+(function initCombineExtRow(){
+var row = document.getElementById("combineExtRow");
+row.innerHTML = "";
+var built = buildExtRow(function(){
+if(!splitEls.combineResult.textContent.trim()) combineSelected();
+return splitEls.combineResult.textContent;
+});
+while(built.firstChild) row.appendChild(built.firstChild);
+})();
+
+function getPartCards(){
+return Array.prototype.slice.call(splitEls.segments.querySelectorAll("article.part"));
+}
+function partFileName(index){
+var num = ("00" + (index + 1)).slice(-3);
+return (splitState.prefix ? splitState.prefix + "_" : "") + "part" + num + ".txt";
+}
+function refreshPartsMeta(){
+var cards = getPartCards();
+splitEls.partsTitle.textContent = "Part（" + cards.length + "件）";
+splitEls.segmentsEmpty.hidden = cards.length > 0;
+splitEls.combineBox.hidden = cards.length === 0;
+cards.forEach(function(card, idx){
+card.querySelector(".part-title").textContent = "Part " + (idx + 1);
+var ta = card.querySelector("textarea");
+card.querySelector(".part-count").textContent = ta.value.length.toLocaleString("ja-JP") + "字";
+});
+}
+function createPartCard(text){
+var card = document.createElement("article");
+card.className = "part";
+var head = document.createElement("div");
+head.className = "part-head";
+var title = document.createElement("h4");
+title.className = "part-title";
+head.appendChild(title);
+var count = document.createElement("span");
+count.className = "part-count";
+head.appendChild(count);
+var spacer = document.createElement("span");
+spacer.className = "spacer";
+head.appendChild(spacer);
+var upBtn = document.createElement("button");
+upBtn.type = "button"; upBtn.className = "btn small icon"; upBtn.textContent = "▲";
+upBtn.setAttribute("aria-label", "このPartを上へ移動");
+upBtn.addEventListener("click", function(){
+var prev = card.previousElementSibling;
+if(prev){ splitEls.segments.insertBefore(card, prev); refreshPartsMeta(); }
+});
+head.appendChild(upBtn);
+var downBtn = document.createElement("button");
+downBtn.type = "button"; downBtn.className = "btn small icon"; downBtn.textContent = "▼";
+downBtn.setAttribute("aria-label", "このPartを下へ移動");
+downBtn.addEventListener("click", function(){
+var next = card.nextElementSibling;
+if(next){ splitEls.segments.insertBefore(next, card); refreshPartsMeta(); }
+});
+head.appendChild(downBtn);
+var pick = document.createElement("label");
+pick.className = "pick";
+var cb = document.createElement("input");
+cb.type = "checkbox"; cb.checked = true; cb.className = "part-check";
+pick.appendChild(cb);
+pick.appendChild(document.createTextNode("選択"));
+head.appendChild(pick);
+card.appendChild(head);
+
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.setAttribute("aria-label", "Partの本文（編集できます）");
+ta.addEventListener("input", refreshPartsMeta);
+card.appendChild(ta);
+
+var actions = document.createElement("div");
+actions.className = "toolbar";
+var saveBtn = document.createElement("button");
+saveBtn.type = "button"; saveBtn.className = "btn small"; saveBtn.textContent = "保存";
+saveBtn.addEventListener("click", function(){
+var idx = getPartCards().indexOf(card);
+downloadText(partFileName(idx), ta.value, "text/plain");
+});
+actions.appendChild(saveBtn);
+var shareBtn = document.createElement("button");
+shareBtn.type = "button"; shareBtn.className = "btn small"; shareBtn.textContent = "共有";
+shareBtn.addEventListener("click", function(){ shareTextContent(ta.value, false); });
+actions.appendChild(shareBtn);
+var shareCodeBtn = document.createElement("button");
+shareCodeBtn.type = "button"; shareCodeBtn.className = "btn small"; shareCodeBtn.textContent = "```付きで共有";
+shareCodeBtn.addEventListener("click", function(){ shareTextContent(ta.value, true); });
+actions.appendChild(shareCodeBtn);
+card.appendChild(actions);
+card.appendChild(buildExtRow(function(){ return ta.value; }));
+return card;
+}
+
+function splitCurrentInput(){
+var text = splitEls.input.value;
+if(!text.trim()){
+showSplitMsg("分割する文章が入力欄にありません。変換カードから送るか、貼り付けてください。");
+splitEls.input.focus();
+return;
+}
+var modeEl = document.querySelector('input[name="splitMode"]:checked');
+var mode = modeEl ? modeEl.value : "chars";
+var size = parseInt(splitEls.size.value, 10);
+if(!size || size < 1) size = 2000;
+var parts = splitByMode(text, mode, size, splitEls.noCut.checked);
+if(!parts.length){
+var hint = mode === "ptag" ? "<p>…</p> ブロックが見つかりませんでした。pタグなしで切りたい場合は「指定文字数」＋「文中で切らない」が同じ働きをします。"
+: mode === "star" ? "★…★ で囲まれた部分が見つかりませんでした。"
+: "分割できる部分が見つかりませんでした。";
+showSplitMsg(hint);
+return;
+}
+hideSplitMsg();
+parts.forEach(function(part){ splitEls.segments.appendChild(createPartCard(part)); });
+refreshPartsMeta();
+announce(parts.length + "件のPartに分割しました");
+splitEls.partsTitle.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.getElementById("splitBtn").addEventListener("click", splitCurrentInput);
+
+document.getElementById("partsSelectAll").addEventListener("click", function(){
+getPartCards().forEach(function(c){ c.querySelector(".part-check").checked = true; });
+});
+document.getElementById("partsSelectNone").addEventListener("click", function(){
+getPartCards().forEach(function(c){ c.querySelector(".part-check").checked = false; });
+});
+function resetPartsOnly(){
+splitEls.segments.innerHTML = "";
+splitEls.combineResult.textContent = "";
+splitEls.combineCount.textContent = "0";
+hideSplitMsg();
+refreshPartsMeta();
+}
+document.getElementById("resetPartsBtn").addEventListener("click", function(){
+resetPartsOnly();
+announce("Partを消しました。入力欄の文章は残っています");
+});
+document.getElementById("clearSplitBtn").addEventListener("click", function(){
+splitEls.input.value = "";
+splitState.tempText = ""; splitState.tempName = ""; splitState.prefix = "";
+splitEls.fileName.textContent = "ファイル未選択";
+splitEls.appendBtn.disabled = true;
+splitEls.prependBtn.disabled = true;
+splitEls.fileInput.value = "";
+updateSplitCharCount();
+resetPartsOnly();
+announce("分割エリアを初期化しました");
+});
+document.getElementById("splitClearInput").addEventListener("click", function(){
+splitEls.input.value = "";
+updateSplitCharCount();
+splitEls.input.focus();
+});
+
+function zipParts(onlySelected){
+var cards = getPartCards();
+var files = [];
+cards.forEach(function(card, idx){
+if(onlySelected && !card.querySelector(".part-check").checked) return;
+files.push({ name: partFileName(idx), content: card.querySelector("textarea").value });
+});
+if(!files.length){
+showSplitMsg(onlySelected ? "選択中のPartがありません。Partの「選択」にチェックを入れてください。" : "Partがまだありません。先に分割してください。");
+return;
+}
+var zipName = (splitState.prefix ? splitState.prefix + "_" : "") + "parts.zip";
+downloadZip(zipName, files);
+announce(files.length + "件のPartをZIPで保存しました");
+}
+document.getElementById("zipSelectedBtn").addEventListener("click", function(){ zipParts(true); });
+document.getElementById("zipAllPartsBtn").addEventListener("click", function(){ zipParts(false); });
+
+function combineSelected(){
+var texts = [];
+getPartCards().forEach(function(card){
+if(card.querySelector(".part-check").checked) texts.push(card.querySelector("textarea").value);
+});
+var combined = texts.join("\n\n").replace(/\s+$/, "");
+splitEls.combineResult.textContent = combined;
+splitEls.combineCount.textContent = combined.length.toLocaleString("ja-JP");
+return combined;
+}
+document.getElementById("combineBtn").addEventListener("click", function(){
+var combined = combineSelected();
+announce(combined ? "選択中のPartを結合しました（" + combined.length.toLocaleString("ja-JP") + "字）" : "選択中のPartがありません");
+});
+document.getElementById("saveCombineBtn").addEventListener("click", function(){
+var t = splitEls.combineResult.textContent || combineSelected();
+if(!t){ showSplitMsg("結合するPartが選択されていません。"); return; }
+downloadText((splitState.prefix ? splitState.prefix + "_" : "") + "combined.txt", t, "text/plain");
+});
+document.getElementById("shareCombineBtn").addEventListener("click", function(){
+shareTextContent(splitEls.combineResult.textContent || combineSelected(), false);
+});
+document.getElementById("shareCombineCodeBtn").addEventListener("click", function(){
+shareTextContent(splitEls.combineResult.textContent || combineSelected(), true);
+});
+
+/* テキスト搬入（追記／先頭挿入） */
+document.getElementById("splitPickBtn").addEventListener("click", function(){ splitEls.fileInput.click(); });
+splitEls.fileInput.addEventListener("change", function(){
+var file = splitEls.fileInput.files && splitEls.fileInput.files[0];
+if(!file) return;
+var done = function(text){
+splitState.tempText = text;
+splitState.tempName = file.name;
+splitEls.fileName.textContent = file.name + "（" + text.length.toLocaleString("ja-JP") + "字）— 追記か先頭挿入を選んでください";
+splitEls.appendBtn.disabled = false;
+splitEls.prependBtn.disabled = false;
+};
+if(file.text){ file.text().then(done).catch(function(){ readWithReader(file, done); }); }
+else readWithReader(file, done);
+});
+function applyImportedText(isPrepend){
+if(!splitState.tempText) return;
+var current = splitEls.input.value;
+splitEls.input.value = isPrepend
+? splitState.tempText + (current ? "\n\n" : "") + current
+: current + (current ? "\n\n" : "") + splitState.tempText;
+updateSplitCharCount();
+announce(splitState.tempName + " を入力欄の" + (isPrepend ? "先頭に挿入" : "末尾に追記") + "しました");
+splitState.tempText = ""; splitState.tempName = "";
+splitEls.fileName.textContent = "ファイル未選択";
+splitEls.appendBtn.disabled = true;
+splitEls.prependBtn.disabled = true;
+splitEls.fileInput.value = "";
+}
+splitEls.appendBtn.addEventListener("click", function(){ applyImportedText(false); });
+splitEls.prependBtn.addEventListener("click", function(){ applyImportedText(true); });
+
+/* 変換カードから本文を流し込む */
+function sendWorkToSplit(parsed){
+var opts = readOptions();
+var text = buildTxt(parsed, { txtTitle: false, txtAppendix: opts.txtAppendix }).replace(/\s+$/, "");
+var current = splitEls.input.value;
+splitEls.input.value = current.trim() ? current.replace(/\s+$/, "") + "\n\n" + text : text;
+splitState.prefix = safeFileBase(parsed.title, parsed.fileName);
+updateSplitCharCount();
+announce("「" + parsed.title + "」の本文を分割エリアへ送りました" + (opts.txtAppendix ? "（付録付き）" : ""));
+document.getElementById("splitSection").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* URLパラメータ ?text= で受け取った文章を入力欄へ */
+(function initFromUrlParam(){
+try{
+var incoming = new URLSearchParams(window.location.search).get("text");
+if(incoming){
+splitEls.input.value = incoming;
+updateSplitCharCount();
+}
+}catch(e){ /* パラメータが読めない環境では何もしない */ }
+})();
+refreshPartsMeta();
+
+
+/* ---------- AI会話ログ抽出 ---------- */
+/* LOG-LOGIC-START */
+var LOG_TIME_RE = /^message time\s*:\s*(.+)$/i;
+function normalizeLogBlock(lines){
+var text = lines.join("\n").replace(/[ \t　]+$/gm, "");
+text = text.replace(/\n{3,}/g, "\n\n");
+return text.trim();
+}
+/* 行ベースの状態機械で会話ログを読む。マーカー行（行全体が一致）で
+作者ブロック／AIブロックを切り替え、ブロック冒頭の日時行を取り出す */
+function prettyPlatform(name){
+if(!name) return "";
+var known = { gemini: "Gemini", chatgpt: "ChatGPT", claude: "Claude", grok: "Grok",
+deepseek: "DeepSeek", copilot: "Copilot", perplexity: "Perplexity", kimi: "Kimi", qwen: "Qwen" };
+var key = String(name).trim().toLowerCase();
+if(known[key]) return known[key];
+var t = String(name).trim();
+return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function parseChatLog(raw, fileName, markers){
+var text = String(raw == null? "": raw).replace(/^\uFEFF/, "");
+var lines = text.split(/\r\n|\r|\n/);
+var authorMark = String((markers && markers.author) || "").trim().replace(/\s+/g, " ").toLowerCase();
+var aiMarkInput = String((markers && markers.ai) || "").trim().replace(/\s+/g, " ");
+var aiMark = aiMarkInput.toLowerCase();
+var platform = "";
+if(!aiMark){
+/* AI Exporter形式: 「<名前> response」行がAI回答の開始。
+   本文中の紛らわしい行に引っかからないよう、最も多く現れる名前を採用する */
+var counts = {}, order = [];
+lines.forEach(function(line){
+var m = line.trim().match(/^([A-Za-z][A-Za-z0-9 ._-]{0,29}?)\s+response$/i);
+if(m){
+var key = m[1].trim().replace(/\s+/g, " ").toLowerCase();
+if(!counts[key]){ counts[key] = { n: 0, name: m[1].trim() }; order.push(key); }
+counts[key].n++;
+}
+});
+var best = null;
+order.forEach(function(k){ if(!best || counts[k].n > counts[best].n) best = k; });
+if(best){ aiMark = best + " response"; platform = counts[best].name; }
+}else{
+var pm = aiMarkInput.match(/^(.+?)\s+response$/i);
+if(pm) platform = pm[1].trim();
+}
+if(authorMark && authorMark === aiMark) aiMark = "";
+var result = {
+fileName: fileName || "貼り付けログ",
+title: "", source: "", platform: prettyPlatform(platform), aiMarker: aiMark, turns: [],
+recognized: false, authorCount: 0, aiCount: 0,
+authorChars: 0, aiChars: 0, timeFrom: "", timeTo: ""
+};
+var preamble = [];
+var current = null;
+var block = null;
+function flushBlock(){
+if(block && current){
+var body = normalizeLogBlock(block.lines);
+if(block.kind === "author") current.author = body;
+else current.ai = body;
+if(block.time &&!current.time) current.time = block.time;
+}
+block = null;
+}
+lines.forEach(function(line){
+var trimmed = line.trim();
+var lower = trimmed.replace(/\s+/g, " ").toLowerCase();
+if(authorMark && lower === authorMark){
+flushBlock();
+current = { time: "", author: "", ai: ""};
+result.turns.push(current);
+block = { kind: "author", lines: [], time: "", seenBody: false};
+result.recognized = true;
+return;
+}
+if(aiMark && lower === aiMark){
+flushBlock();
+if(!current){
+current = { time: "", author: "", ai: ""};
+result.turns.push(current);
+}
+block = { kind: "ai", lines: [], time: "", seenBody: false};
+result.recognized = true;
+return;
+}
+if(!block){ preamble.push(line); return;}
+if(!block.seenBody && trimmed){
+var m = trimmed.match(LOG_TIME_RE);
+if(m &&!block.time){ block.time = m[1].trim(); return;}
+block.seenBody = true;
+}
+block.lines.push(line);
+});
+flushBlock();
+/* 最初のマーカーより前: 「From: URL」は出典、それ以外の最初の行はタイトル */
+if(result.recognized) preamble.forEach(function(line){
+var t = line.trim();
+if(!t) return;
+var fm = t.match(/^From:\s*(\S+)/i);
+if(fm &&!result.source){ result.source = fm[1]; return;}
+if(!result.title) result.title = t;
+});
+if(!result.title){
+result.title = String(result.fileName).replace(/\.[^.]+$/, "") || "無題のログ";
+}
+result.turns.forEach(function(turn){
+if(turn.author){ result.authorCount++; result.authorChars += charCount(turn.author);}
+if(turn.ai){ result.aiCount++; result.aiChars += charCount(turn.ai);}
+if(turn.time){
+if(!result.timeFrom) result.timeFrom = turn.time;
+result.timeTo = turn.time;
+}
+});
+return result;
+}
+function logKindLabel(target){
+return target === "ai"? "AI抽出": target === "author"? "作者抽出": "整形";
+}
+function buildExtract(log, opts, format){
+var md = format === "md";
+var aiLabel = log.platform || "AI";
+var chunks = [];
+log.turns.forEach(function(turn, idx){
+var headParts = [];
+if(opts.number) headParts.push("ターン" + (idx + 1));
+if(opts.datetime && turn.time) headParts.push(turn.time);
+var head = headParts.join("｜");
+var headLine = head ? (md ? "## " + head : "\u3010" + head + "\u3011") : "";
+if(opts.target === "both"){
+if(!turn.author &&!turn.ai) return;
+var seg = [];
+if(headLine) seg.push(headLine);
+if(turn.author) seg.push((md ? "### 作者" : "\u3010作者\u3011") + "\n\n" + turn.author);
+if(turn.ai) seg.push((md ? "### " + aiLabel : "\u3010" + aiLabel + "\u3011") + "\n\n" + turn.ai);
+chunks.push(seg.join("\n\n"));
+}else{
+var body = opts.target === "ai"? turn.ai: turn.author;
+if(!body) return;
+chunks.push(headLine? headLine + "\n\n" + body: body);
+}
+});
+var out = "";
+if(opts.title && log.title) out += (md? "# " + log.title: log.title) + "\n\n";
+out += chunks.join(opts.separator? "\n\n---\n\n": "\n\n");
+return out.replace(/\s+$/, "") + "\n";
+}
+function extractBodyChars(log, target){
+var n = 0;
+log.turns.forEach(function(turn){
+if(target!== "author") n += charCount(turn.ai);
+if(target!== "ai") n += charCount(turn.author);
+});
+return n;
+}
+/* ターンを親ノード、段落を子ノードにしたOPML（推敲用） */
+function buildExtractOpml(log, opts){
+var branches = [];
+log.turns.forEach(function(turn, idx){
+var label = "ターン" + (idx + 1);
+if(opts.datetime && turn.time) label += "｜" + turn.time;
+function paraNodes(bodyText){
+return splitParagraphs(bodyText).map(function(p){ return { text: p, children: []};});
+}
+var children = [];
+if(opts.target === "both"){
+if(turn.author) children.push({ text: "作者", children: paraNodes(turn.author)});
+if(turn.ai) children.push({ text: log.platform || "AI", children: paraNodes(turn.ai)});
+}else if(opts.target === "ai"){
+if(turn.ai) children = paraNodes(turn.ai);
+}else{
+if(turn.author) children = paraNodes(turn.author);
+}
+if(children.length) branches.push({ text: label, children: children});
+});
+return opmlDocument(log.title, branches);
+}
+/* LOG-LOGIC-END */
+
+var logs = []; /* {id, raw, fileName, parsed} */
+var nextLogId = 1;
+var logEls = {
+dropzone: document.getElementById("logDropzone"),
+pickBtn: document.getElementById("logPickBtn"),
+sampleBtn: document.getElementById("logSampleBtn"),
+fileInput: document.getElementById("logFileInput"),
+pasteArea: document.getElementById("logPasteArea"),
+pasteBtn: document.getElementById("logPasteBtn"),
+markerAuthor: document.getElementById("markerAuthor"),
+markerAi: document.getElementById("markerAi"),
+markerResetBtn: document.getElementById("markerResetBtn"),
+list: document.getElementById("logList"),
+listTitle: document.getElementById("logListTitle"),
+dlAllTxt: document.getElementById("logDlAllTxt"),
+dlAllMd: document.getElementById("logDlAllMd"),
+dlAllOpml: document.getElementById("logDlAllOpml"),
+clearAll: document.getElementById("logClearAll")
+};
+
+function readMarkers(){
+return { author: logEls.markerAuthor.value, ai: logEls.markerAi.value};
+}
+function readLogOptions(){
+var t = document.querySelector('input[name="logTarget"]:checked');
+return {
+target: t? t.value: "ai",
+title: document.getElementById("logOptTitle").checked,
+datetime: document.getElementById("logOptDatetime").checked,
+number: document.getElementById("logOptNumber").checked,
+separator: document.getElementById("logOptSeparator").checked
+};
+}
+function logOutputBase(log, opts){
+var base = String(log.fileName || "").replace(/\.[^.]+$/, "");
+if(!base || base === "貼り付けログ") base = log.title;
+return safeFileBase(base + "_" + logKindLabel(opts.target), logKindLabel(opts.target));
+}
+function addLog(raw, fileName){
+logs.push({
+id: nextLogId++, raw: raw, fileName: fileName,
+parsed: parseChatLog(raw, fileName, readMarkers())
+});
+renderLogs();
+}
+
+function renderLogs(){
+logEls.list.innerHTML = "";
+var has = logs.length > 0;
+logEls.dlAllTxt.disabled =!has;
+logEls.dlAllMd.disabled =!has;
+logEls.dlAllOpml.disabled =!has;
+logEls.clearAll.disabled =!has;
+logEls.listTitle.textContent = has? "読み込んだログ（" + logs.length + "件）": "読み込んだログ";
+if(!has){
+var empty = document.createElement("div");
+empty.className = "empty";
+empty.innerHTML = "<p>まだログが読み込まれていません。<br>上の枠にエクスポートTXTをドロップするか、「サンプルで試す」を押してみてください。</p>";
+logEls.list.appendChild(empty);
+return;
+}
+logs.forEach(function(entry){ logEls.list.appendChild(renderLogCard(entry));});
+}
+
+function renderLogCard(entry){
+var log = entry.parsed;
+var opts = readLogOptions();
+var bodyChars = log.recognized? extractBodyChars(log, opts.target): 0;
+var extracted = log.recognized? buildExtract(log, opts, "txt"): "";
+var card = document.createElement("article");
+card.className = "file";
+
+var h = document.createElement("h3");
+h.textContent = log.title;
+card.appendChild(h);
+
+var fn = document.createElement("p");
+fn.className = "fname";
+fn.textContent = log.fileName + (log.source? "　出典: " + log.source: "");
+card.appendChild(fn);
+
+var stats = document.createElement("ul");
+stats.className = "stats";
+if(log.recognized){
+stats.appendChild(statItem("<b>" + log.turns.length.toLocaleString("ja-JP") + "</b> ターン"));
+stats.appendChild(statItem("作者入力 <b>" + log.authorCount.toLocaleString("ja-JP") + "件・" + log.authorChars.toLocaleString("ja-JP") + "字</b>"));
+stats.appendChild(statItem(escapeXmlText(log.platform || "AI") + "回答 <b>" + log.aiCount.toLocaleString("ja-JP") + "件・" + log.aiChars.toLocaleString("ja-JP") + "字</b>"));
+if(log.timeFrom){
+stats.appendChild(statItem("日時 <b>" + escapeXmlText(log.timeFrom) + (log.timeTo && log.timeTo !== log.timeFrom ? " 〜 " + escapeXmlText(log.timeTo) : "") + "</b>"));
+}
+stats.appendChild(statItem(logKindLabel(opts.target) + "結果 <b>" + charCount(extracted).toLocaleString("ja-JP") + "字</b>", bodyChars > 0));
+}
+card.appendChild(stats);
+
+if(!log.recognized){
+var markers = readMarkers();
+var warn = document.createElement("p");
+warn.className = "warn";
+warn.textContent = "マーカー行（「" + (markers.author || "（空）") + "」" + (markers.ai ? "「" + markers.ai + "」" : "や「名前 response」形式") + "だけの行）が見つかりませんでした。エクスポート形式が違う場合は、「マーカー文字列を変更する」で合わせてください。";
+card.appendChild(warn);
+}else if(!bodyChars){
+var warn2 = document.createElement("p");
+warn2.className = "warn";
+warn2.textContent = "抽出対象の本文がありません。抽出対象を切り替えてみてください。";
+card.appendChild(warn2);
+}
+
+var actions = document.createElement("div");
+actions.className = "file-actions";
+
+if(log.recognized && bodyChars){
+var label = document.createElement("p");
+label.className = "preview-label";
+card.appendChild(label);
+var pre = document.createElement("pre");
+pre.className = "preview";
+var PREVIEW_LEN = 1200;
+var headText = extracted.length > PREVIEW_LEN? extracted.slice(0, PREVIEW_LEN) + "\n……": extracted.replace(/\s+$/, "");
+var tailText = "……\n" + extracted.slice(-PREVIEW_LEN).replace(/\s+$/, "");
+label.textContent = extracted.length > PREVIEW_LEN? "抽出プレビュー（先頭）": "抽出プレビュー";
+pre.textContent = headText;
+card.appendChild(pre);
+if(extracted.length > PREVIEW_LEN * 2){
+var tailBtn = document.createElement("button");
+tailBtn.type = "button";
+tailBtn.className = "btn small";
+tailBtn.textContent = "末尾を見る";
+var showingTail = false;
+tailBtn.addEventListener("click", function(){
+showingTail =!showingTail;
+pre.textContent = showingTail? tailText: headText;
+label.textContent = showingTail? "抽出プレビュー（末尾）": "抽出プレビュー（先頭）";
+tailBtn.textContent = showingTail? "先頭に戻る": "末尾を見る";
+});
+actions.appendChild(tailBtn);
+}
+}
+
+var spacer = document.createElement("span");
+spacer.className = "spacer";
+actions.appendChild(spacer);
+
+function makeBtn(text, primary, handler){
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "btn small" + (primary? " primary": "");
+btn.textContent = text;
+btn.disabled =!(log.recognized && bodyChars);
+btn.addEventListener("click", function(){ handler(btn);});
+actions.appendChild(btn);
+return btn;
+}
+makeBtn(".txt を保存", true, function(){
+var o = readLogOptions();
+downloadText(logOutputBase(log, o) + ".txt", buildExtract(log, o, "txt"), "text/plain");
+announce(log.title + " の" + logKindLabel(o.target) + "結果をテキストで保存しました");
+});
+makeBtn(".md を保存", false, function(){
+var o = readLogOptions();
+downloadText(logOutputBase(log, o) + ".md", buildExtract(log, o, "md"), "text/markdown");
+announce(log.title + " の" + logKindLabel(o.target) + "結果をMarkdownで保存しました");
+});
+makeBtn(".opml を保存", false, function(){
+var o = readLogOptions();
+downloadText(logOutputBase(log, o) + ".opml", buildExtractOpml(log, o), "text/x-opml");
+announce(log.title + " の" + logKindLabel(o.target) + "結果をOPMLで保存しました");
+});
+makeBtn("コピー", false, function(btn){
+var o = readLogOptions();
+copyExtract(buildExtract(log, o, "txt"), btn);
+});
+makeBtn("分割・選り抜きへ送る", false, function(){ sendLogToSplit(entry);});
+
+var removeBtn = document.createElement("button");
+removeBtn.type = "button";
+removeBtn.className = "btn small danger";
+removeBtn.textContent = "外す";
+removeBtn.setAttribute("aria-label", log.title + " を一覧から外す");
+removeBtn.addEventListener("click", function(){
+logs = logs.filter(function(x){ return x.id!== entry.id;});
+renderLogs();
+announce(log.title + " を外しました");
+});
+actions.appendChild(removeBtn);
+
+card.appendChild(actions);
+return card;
+}
+
+function copyExtract(text, btn){
+function done(){
+var old = btn.textContent;
+btn.textContent = "コピーしました";
+setTimeout(function(){ btn.textContent = old;}, 1600);
+announce("抽出結果をコピーしました");
+}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done).catch(function(){
+announce("コピーできませんでした。.txt保存をお使いください");
+});
+}else{
+announce("この環境ではコピーが使えません。.txt保存をお使いください");
+}
+}
+
+function sendLogToSplit(entry){
+var opts = readLogOptions();
+var text = buildExtract(entry.parsed, opts, "txt").replace(/\s+$/, "");
+var current = splitEls.input.value;
+splitEls.input.value = current.trim()? current.replace(/\s+$/, "") + "\n\n" + text: text;
+splitState.prefix = logOutputBase(entry.parsed, opts);
+updateSplitCharCount();
+announce("「" + entry.parsed.title + "」の" + logKindLabel(opts.target) + "結果を分割エリアへ送りました");
+document.getElementById("splitSection").scrollIntoView({ behavior: "smooth", block: "start"});
+}
+
+function downloadAllLogs(kind){
+var opts = readLogOptions();
+var files = [];
+logs.forEach(function(entry){
+var log = entry.parsed;
+if(!log.recognized ||!extractBodyChars(log, opts.target)) return;
+files.push({
+name: logOutputBase(log, opts) + "." + kind,
+content: kind === "opml"? buildExtractOpml(log, opts): buildExtract(log, opts, kind)
+});
+});
+if(!files.length){
+announce("保存できる抽出結果がありません。マーカーが見つかったログが必要です");
+return;
+}
+downloadZip("会話ログ抽出_" + logKindLabel(opts.target) + "_" + kind + ".zip", files);
+announce(files.length + "件の抽出結果をZIPで保存しました");
+}
+logEls.dlAllTxt.addEventListener("click", function(){ downloadAllLogs("txt");});
+logEls.dlAllMd.addEventListener("click", function(){ downloadAllLogs("md");});
+logEls.dlAllOpml.addEventListener("click", function(){ downloadAllLogs("opml");});
+logEls.clearAll.addEventListener("click", function(){
+logs = [];
+renderLogs();
+announce("ログの一覧を空にしました");
+});
+
+/* ログファイル読み込み */
+function handleLogFiles(fileList){
+var files = Array.prototype.slice.call(fileList || []);
+if(!files.length) return;
+var pending = files.length;
+files.forEach(function(file){
+var done = function(text){
+addLog(text, file.name);
+pending--;
+if(pending === 0) announce(files.length + "件のログを読み込みました");
+};
+if(file.text){
+file.text().then(done).catch(function(){ readWithReader(file, done);});
+}else{
+readWithReader(file, done);
+}
+});
+}
+logEls.pickBtn.addEventListener("click", function(){ logEls.fileInput.click();});
+logEls.fileInput.addEventListener("change", function(){
+handleLogFiles(logEls.fileInput.files);
+logEls.fileInput.value = "";
+});
+["dragenter", "dragover"].forEach(function(ev){
+logEls.dropzone.addEventListener(ev, function(e){
+e.preventDefault();
+logEls.dropzone.classList.add("drag");
+});
+});
+["dragleave", "drop"].forEach(function(ev){
+logEls.dropzone.addEventListener(ev, function(e){
+e.preventDefault();
+logEls.dropzone.classList.remove("drag");
+});
+});
+logEls.dropzone.addEventListener("drop", function(e){
+if(e.dataTransfer) handleLogFiles(e.dataTransfer.files);
+});
+logEls.pasteBtn.addEventListener("click", function(){
+var text = logEls.pasteArea.value;
+if(!text.trim()){
+announce("貼り付け欄が空です");
+logEls.pasteArea.focus();
+return;
+}
+addLog(text, "貼り付けログ");
+logEls.pasteArea.value = "";
+announce("貼り付けたログを読み込みました");
+});
+
+/* オプション・マーカー変更で再描画／再判定 */
+document.querySelectorAll('#logSection input[name="logTarget"], #logSection input.log-opt').forEach(function(input){
+input.addEventListener("change", function(){ if(logs.length) renderLogs();});
+});
+function reparseLogs(){
+var markers = readMarkers();
+logs.forEach(function(entry){
+entry.parsed = parseChatLog(entry.raw, entry.fileName, markers);
+});
+renderLogs();
+}
+[logEls.markerAuthor, logEls.markerAi].forEach(function(input){
+input.addEventListener("change", function(){
+if(logs.length){
+reparseLogs();
+announce("マーカーを変更して、読み込み済みログを再判定しました");
+}
+});
+});
+logEls.markerResetBtn.addEventListener("click", function(){
+logEls.markerAuthor.value = "you asked";
+logEls.markerAi.value = "";
+if(logs.length) reparseLogs();
+announce("マーカーを初期値に戻しました");
+});
+
+/* サンプル（架空のダミーログ） */
+function buildSampleLog(){
+return [
+"灯台守の猫ミル（サンプル会話ログ）",
+"",
+"you asked",
+"",
+"message time: 2026-01-01 21:00:00",
+"",
+"港町の灯台に住む老猫ミルと、郵便配達の青年の話を書いて。静かで穏やかな文体で、ミルの正体には触れないこと。",
+"",
+"gemini response",
+"",
+"港町の外れに、もう何年も使われていない灯台があった。白い壁は潮風に削られ、てっぺんの明かりはとっくに消えている。",
+"",
+"それでも毎晩、決まった時刻に窓へ明かりがともるのだと、漁師たちは噂していた。",
+"",
+"you asked",
+"",
+"message time: 2026-01-01 21:04:30",
+"",
+"続き。青年が棚の表札に気づく場面。名前はまだ読めないままにして。",
+"",
+"gemini response",
+"",
+"螺旋階段は百二十段。途中の踊り場には、老人が集めた漂着物の棚がある。ガラス瓶、錆びた鍵、名前の読めない表札。",
+"",
+"青年は棚の前で足を止めた。表札の文字が、夕日を受けて一瞬だけ読めた気がしたのだ。",
+"",
+"you asked",
+"",
+"message time: 2026-01-01 21:09:12",
+"",
+"ミルが合図のような仕草をするところで切って。",
+"",
+"gemini response",
+"",
+"「見せてくれるかい」",
+"",
+"ミルはゆっくりと瞬きをした。それが許可の合図だと、青年はなぜか分かった。",
+""
+].join("\n");
+}
+logEls.sampleBtn.addEventListener("click", function(){
+addLog(buildSampleLog(), "sample-log.txt");
+announce("サンプルログを読み込みました");
+logEls.listTitle.scrollIntoView({ behavior: "smooth", block: "start"});
+});
+renderLogs();
+
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service Worker registration failed:', err));
+  });
+}
+</script>
 </body>
 </html>

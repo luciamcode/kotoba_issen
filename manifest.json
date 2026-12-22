@@ -1,20 +1,20 @@
 {
-  "name": "ことば一撰",
-  "short_name": "一撰",
-  "start_url": "./?v=99",
-  "display": "standalone",
   "background_color": "#fafafa",
-  "theme_color": "#212121",
+  "display": "standalone",
   "icons": [
     {
-      "src": "kotoba_icon-192.png",
       "sizes": "192x192",
+      "src": "kotoba_icon-192.png",
       "type": "image/png"
     },
     {
-      "src": "kotoba_icon-512.png",
       "sizes": "512x512",
+      "src": "kotoba_icon-512.png",
       "type": "image/png"
     }
-  ]
+  ],
+  "name": "ことば一撰",
+  "short_name": "一撰",
+  "start_url": "./",
+  "theme_color": "#212121"
 }
