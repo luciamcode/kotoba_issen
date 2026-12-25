@@ -3,9 +3,12 @@ name: APKを作る
 # 手動実行のみ（無料枠を勝手に使わない）
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -110,3 +113,11 @@ jobs:
           name: KotobaIssen-APK
           path: kotoba-issen.apk
           retention-days: 7
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            kotoba-issen.apk
+          generate_release_notes: true
